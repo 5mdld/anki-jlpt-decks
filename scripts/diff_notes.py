@@ -60,6 +60,7 @@ FIELD_NAMES = [
 LEGACY_FIELD_COUNT = len(FIELD_NAMES) + 1
 DECK_FIRST_FIELD_COUNT = len(FIELD_NAMES) - 1
 KEY_FIELD = "NoteID"
+DECK_VERSION_RE = re.compile(r"^eggrolls-JLPT10k-v\d+(?:\.\d+)*(?=::|$)")
 VERSION_TAG_RE = re.compile(r"(?:^|::)v(\d{2}\.\d{2}\.\d{2}(?:_\d+)?)$")
 MARKDOWN_INLINE_RE = re.compile(r"([\\`*_\[\]~#])")
 
@@ -184,7 +185,7 @@ def parse_args() -> argparse.Namespace:
     diff_parser.add_argument(
         "--include-version-tags",
         action="store_true",
-        help="include version tag changes in Tags comparisons",
+        help="include release tags and version prefixes in note types, decks and tags",
     )
     return parser.parse_args()
 
@@ -236,6 +237,8 @@ def row_to_fields(row: list[str], path: Path) -> dict[str, str]:
 def normalize_fields(fields: dict[str, str], include_version_tags: bool) -> dict[str, str]:
     normalized = {key: normalize_value(value) for key, value in fields.items()}
     if not include_version_tags:
+        for key in ("Notetype", "Deck"):
+            normalized[key] = strip_deck_version(normalized[key])
         normalized["Tags"] = normalize_tags(normalized["Tags"])
     return normalized
 
@@ -244,8 +247,12 @@ def normalize_value(value: str) -> str:
     return value.replace("\r\n", "\n").replace("\r", "\n").strip()
 
 
+def strip_deck_version(value: str) -> str:
+    return DECK_VERSION_RE.sub("eggrolls-JLPT10k", value)
+
+
 def normalize_tags(tags: str) -> str:
-    kept = [tag for tag in tags.split() if not VERSION_TAG_RE.search(tag)]
+    kept = [strip_deck_version(tag) for tag in tags.split() if not VERSION_TAG_RE.search(tag)]
     return " ".join(sorted(kept))
 
 
@@ -403,6 +410,9 @@ def render_diff(args: argparse.Namespace) -> str:
         old_tag = markdown_text(args.from_tag or "旧版")
         new_tag = markdown_text(args.to_tag or "新版")
         lines.extend([f"版本范围 **{old_tag} → {new_tag}**", ""])
+
+    if not args.include_version_tags:
+        lines.extend(["对比时忽略发布日期标签及笔记类型、牌组和标签中的牌组版本号。", ""])
 
     lines.extend(
         [

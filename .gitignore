@@ -1,13 +1,18 @@
+# 默认忽略根目录所有内容（白名单模式）
+/*
 
+# 仅放行对外公开的文件与目录
+!.gitignore
+!.gitattributes
+!LICENSE
+!OFL.txt
+!README.md
+!.github/
+!deck-source/
+!scripts/
+
+# 公开目录内仍需排除的系统与缓存文件
 .DS_Store
-*.py
-!scripts/*.py
-*.proto
-/anki
-requirements.txt
-*.apkg
-import-latest-apkg.command
-/__pycache__
+__pycache__/
 *.pyc
-/assets
-/review
+*.apkg

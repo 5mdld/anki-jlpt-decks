@@ -1,0 +1,112 @@
+<!-- Card1 [日-中] 背面 -->
+
+{{^Alt1}}
+
+<div id="jlpt-back" hidden></div>
+
+{{FrontSide}}
+
+<main id="BackSide" class="CardSide">
+  <div class="BackAudioSource">
+    <div class="VocabAudio">{{VocabAudio}}</div>
+  </div>
+
+  <section class="AnswerCard">
+    <div class="AnswerBody">
+      <div class="ReadingRow">
+        <div class="ReadingText">
+          <div class="VocabFurigana" lang="ja">{{kana:VocabFurigana}}</div>
+          <span class="VocabPitch" lang="ja">{{VocabPitch}}</span>
+        </div>
+        <a target="_blank" class="Search" aria-label="查词">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7.5"></circle>
+            <line x1="20.5" y1="20.5" x2="16.3" y2="16.3"></line>
+          </svg>
+        </a>
+      </div>
+
+      <div class="MeaningRow">
+        <span class="VocabPoS" lang="ja">{{VocabPoS}}</span>
+        <span class="VocabDef">{{VocabDefSC}}</span>
+      </div>
+
+      {{#VocabPlus}}
+      <div class="VocabPlusCallout">
+        <span class="CalloutLabel">补充</span>
+        <div class="VocabPlus" lang="ja">{{furigana:VocabPlus}}</div>
+      </div>
+      {{/VocabPlus}}
+    </div>
+  </section>
+
+  <div class="BackSections">
+    <ul class="SentenceList">
+      {{#SentKanji1}}
+      <li class="Sentence" data-index="0">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentFurigana" lang="ja">
+              {{#SentFurigana1}}{{furigana:SentFurigana1}}{{/SentFurigana1}}
+              {{^SentFurigana1}}{{furigana:SentKanji1}}{{/SentFurigana1}}
+            </div>
+          </div>
+          <div class="SentDef">{{SentDefSC1}}</div>
+        </div>
+        <div class="SentAudio">{{SentAudio1}}</div>
+      </li>
+      {{/SentKanji1}}
+
+      {{#SentKanji2}}
+      <li class="Sentence" data-index="1">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentFurigana" lang="ja">
+              {{#SentFurigana2}}{{furigana:SentFurigana2}}{{/SentFurigana2}}
+              {{^SentFurigana2}}{{furigana:SentKanji2}}{{/SentFurigana2}}
+            </div>
+          </div>
+          <div class="SentDef">{{SentDefSC2}}</div>
+        </div>
+        <div class="SentAudio">{{SentAudio2}}</div>
+      </li>
+      {{/SentKanji2}}
+
+      {{#SentKanji3}}
+      <li class="Sentence" data-index="2">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentFurigana" lang="ja">
+              {{#SentFurigana3}}{{furigana:SentFurigana3}}{{/SentFurigana3}}
+              {{^SentFurigana3}}{{furigana:SentKanji3}}{{/SentFurigana3}}
+            </div>
+          </div>
+          <div class="SentDef">{{SentDefSC3}}</div>
+        </div>
+        <div class="SentAudio">{{SentAudio3}}</div>
+      </li>
+      {{/SentKanji3}}
+
+      {{#SentKanji4}}
+      <li class="Sentence" data-index="3">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentFurigana" lang="ja">
+              {{#SentFurigana4}}{{furigana:SentFurigana4}}{{/SentFurigana4}}
+              {{^SentFurigana4}}{{furigana:SentKanji4}}{{/SentFurigana4}}
+            </div>
+          </div>
+          <div class="SentDef">{{SentDefSC4}}</div>
+        </div>
+        <div class="SentAudio">{{SentAudio4}}</div>
+      </li>
+      {{/SentKanji4}}
+    </ul>
+  </div>
+</main>
+
+<script>
+  startCard()
+</script>
+
+{{/Alt1}}

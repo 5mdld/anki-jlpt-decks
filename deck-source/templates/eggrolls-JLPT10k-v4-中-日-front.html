@@ -1,0 +1,1032 @@
+<!-- Card2 [中-日] 正面 -->
+<!-- 开启方法：将下方 #Alt2 改为 ^Alt2（只需改正面，背面无需修改） -->
+
+{{#Alt2}}
+
+<main id="FrontSide" class="CardSide reverse">
+  <div id="jlpt-data" class="!hidden" aria-hidden="true">
+    <div data-f="Tags">{{Tags}}</div>
+    <div data-f="NoteID">{{text:NoteID}}</div>
+    <div data-f="VocabKanjiRaw">{{VocabKanji}}</div>
+    <div data-f="VocabKanjiText">{{text:kanji:VocabKanji}}</div>
+    <div data-f="VocabKanjiFuri">{{furigana:VocabKanji}}</div>
+    <div data-f="VocabKanjiKanji">{{kanji:VocabKanji}}</div>
+    <div data-f="VocabFurigana">{{VocabFurigana}}</div>
+    <div data-f="VocabDefTC">{{VocabDefTC}}</div>
+    <div data-f="SentType1">{{SentType1}}</div>
+    <div data-f="SentReading1">{{kana:SentFurigana1}}</div>
+    <div data-f="SentType2">{{SentType2}}</div>
+    <div data-f="SentReading2">{{kana:SentFurigana2}}</div>
+    <div data-f="SentType3">{{SentType3}}</div>
+    <div data-f="SentReading3">{{kana:SentFurigana3}}</div>
+    <div data-f="SentType4">{{SentType4}}</div>
+    <div data-f="SentReading4">{{kana:SentFurigana4}}</div>
+    <div data-f="SentDefTC1">{{SentDefTC1}}</div>
+    <div data-f="SentDefTC2">{{SentDefTC2}}</div>
+    <div data-f="SentDefTC3">{{SentDefTC3}}</div>
+    <div data-f="SentDefTC4">{{SentDefTC4}}</div>
+    <div data-f="SentKanjiText1">{{text:kanji:SentKanji1}}</div>
+    <div data-f="SentKanjiText2">{{text:kanji:SentKanji2}}</div>
+    <div data-f="SentKanjiText3">{{text:kanji:SentKanji3}}</div>
+    <div data-f="SentKanjiText4">{{text:kanji:SentKanji4}}</div>
+  </div>
+
+  <header class="TopBar">
+    <div class="TagList Level"></div>
+    <div class="TopActions">
+      <a target="_blank" class="Feedback"></a>
+    </div>
+  </header>
+
+  <section class="HeroCard">
+    <div class="MeaningRow reverse-title">
+      <span class="VocabPoS" lang="ja">{{VocabPoS}}</span>
+      <span class="VocabDef">{{VocabDefSC}}</span>
+    </div>
+  </section>
+
+  <div class="FrontSections" hidden>
+    <ul class="SentenceList">
+      {{#SentKanji1}}
+      <li class="Sentence" data-index="0">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentKanji" lang="ja">
+              {{#SentFurigana1}}{{kanji:SentFurigana1}}{{/SentFurigana1}}
+              {{^SentFurigana1}}{{kanji:SentKanji1}}{{/SentFurigana1}}
+            </div>
+          </div>
+        </div>
+      </li>
+      {{/SentKanji1}}
+
+      {{#SentKanji2}}
+      <li class="Sentence" data-index="1">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentKanji" lang="ja">
+              {{#SentFurigana2}}{{kanji:SentFurigana2}}{{/SentFurigana2}}
+              {{^SentFurigana2}}{{kanji:SentKanji2}}{{/SentFurigana2}}
+            </div>
+          </div>
+        </div>
+      </li>
+      {{/SentKanji2}}
+
+      {{#SentKanji3}}
+      <li class="Sentence" data-index="2">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentKanji" lang="ja">
+              {{#SentFurigana3}}{{kanji:SentFurigana3}}{{/SentFurigana3}}
+              {{^SentFurigana3}}{{kanji:SentKanji3}}{{/SentFurigana3}}
+            </div>
+          </div>
+        </div>
+      </li>
+      {{/SentKanji3}}
+
+      {{#SentKanji4}}
+      <li class="Sentence" data-index="3">
+        <div class="SentGroup">
+          <div class="SentLine">
+            <div class="SentKanji" lang="ja">
+              {{#SentFurigana4}}{{kanji:SentFurigana4}}{{/SentFurigana4}}
+              {{^SentFurigana4}}{{kanji:SentKanji4}}{{/SentFurigana4}}
+            </div>
+          </div>
+        </div>
+      </li>
+      {{/SentKanji4}}
+    </ul>
+  </div>
+</main>
+
+<script>
+  let cachedConfig = null
+
+  function CONFIG() {
+    if (cachedConfig) return cachedConfig
+    const target = document.querySelector('.CardSide') || document.querySelector('.card') || document.getElementById('qa') || document.documentElement
+    const style = target ? getComputedStyle(target) : null
+    const raw = name => (style ? style.getPropertyValue(name) : '').trim().replace(/^['"‘’“”]|['"‘’“”]$/g, '').trim()
+    const str = (name, fallback) => raw(name) || fallback
+    const bool = (name, fallback) => {
+      const v = raw(name).toLowerCase()
+      return v === 'true' ? true : v === 'false' ? false : fallback
+    }
+    const num = (name, fallback) => {
+      const v = raw(name)
+      const n = v === '' ? NaN : Number(v)
+      return Number.isFinite(n) ? n : fallback
+    }
+    const list = (name, fallback) => {
+      const items = raw(name).split(',').map(s => s.trim()).filter(Boolean)
+      return items.length ? items : fallback
+    }
+
+    const settings = {
+      lang: str('--cfg-lang', 'zh-Hans'),
+      dict: {
+        ios: str('--cfg-dict-ios', 'mazii'),
+        android: str('--cfg-dict-android', 'mazii'),
+        mac: str('--cfg-dict-mac', 'dict'),
+        win: str('--cfg-dict-win', 'mazii'),
+        ankiweb: str('--cfg-dict-ankiweb', 'mazii'),
+        other: str('--cfg-dict-other', 'mazii'),
+      },
+      display: str('--cfg-display', 'default'),
+      frontPitch: bool('--cfg-front-pitch', false),
+      frontExamples: str('--cfg-front-examples', 'examples'),
+      backRuby: bool('--cfg-back-ruby', true),
+      playback: str('--cfg-playback', 'force'),
+      autoCopy: {
+        ipad: bool('--cfg-autocopy-ipad', true),
+        iphone: bool('--cfg-autocopy-iphone', false),
+        ankiweb: bool('--cfg-autocopy-ankiweb', false),
+      },
+      tts: {
+        enable: str('--cfg-tts-enable', 'never'),
+        hotkey: str('--cfg-tts-hotkey', 'G'),
+        domain: list('--cfg-tts-domain', ['https://ms-ra-forwarder-for-ifreetime-five-steel.vercel.app/']),
+        params: {
+          voiceName: str('--cfg-tts-voice', 'ja-JP-KeitaNeural,ja-JP-NanamiNeural'),
+          speed: num('--cfg-tts-speed', -4),
+        }
+      }
+    }
+
+    const dictOptions = {
+      'moji': 'mojisho://?search={query}',
+      'mojidict': 'https://www.mojidict.com/searchText/{query}',
+      'dict': 'dict://{query}',
+      'eudic': 'eudic://dict/{query}',
+      'goldendict': 'goldendict://{query}',
+      'dicttango': 'dttp://app.dicttango/WordLookup?word={query}',
+      'monokakido': 'mkdictionaries:///?text={query}',
+      'google': 'https://www.google.com/search?q={query}',
+      'weblio': 'https://www.weblio.jp/content/{query}',
+      'weblioCJJC': 'https://cjjc.weblio.jp/content/{query}',
+      'takoboto': 'https://takoboto.jp/?q={query}',
+      'mazii': settings.lang === 'zh-Hant'
+        ? 'https://mazii.net/zh-TW/search/word/jatw/{query}'
+        : 'https://mazii.net/zh-CN/search/word/jacn/{query}',
+      'maziiCN': 'https://mazii.net/zh-CN/search/word/jacn/{query}',
+      'maziiTW': 'https://mazii.net/zh-TW/search/word/jatw/{query}',
+      'jisho': 'https://jisho.org/search/{query}',
+      'kotobank': 'https://kotobank.jp/search?q={query}',
+      'shirabe': 'shirabelookup://search?w={query}',
+    }
+
+    cachedConfig = { settings, dictOptions }
+    return cachedConfig
+  }
+
+  function persistFonts() {
+    if (document.getElementById('jlpt-persistent-fonts')) return
+    const rules = []
+    for (const sheet of document.styleSheets) {
+      try {
+        for (const rule of sheet.cssRules || []) {
+          if (rule.type === CSSRule.FONT_FACE_RULE) rules.push(rule.cssText)
+        }
+      } catch (e) {}
+    }
+    if (!rules.length) return
+    const style = document.createElement('style')
+    style.id = 'jlpt-persistent-fonts'
+    style.textContent = rules.join('')
+    document.head.appendChild(style)
+  }
+
+  function getFieldText(name) {
+    return document.querySelector(`#jlpt-data [data-f="${name}"]`)?.textContent || ''
+  }
+
+  function getFieldHTML(name) {
+    return document.querySelector(`#jlpt-data [data-f="${name}"]`)?.innerHTML || ''
+  }
+
+  function getTranslation(key) {
+    const translations = {
+      feedback: { 'zh-Hans': '反馈', 'zh-Hant': '反饋' },
+      feedbackFlipHint: { 'zh-Hans': '翻面后可反馈此卡片', 'zh-Hant': '翻面後可反饋此卡片' },
+      update: { 'zh-Hans': '可更新', 'zh-Hant': '可更新' },
+      dictionaryTip: { 'zh-Hans': '未配置适用于此平台的词典', 'zh-Hant': '未配置適用於此平台的詞典' },
+      cardFeedback: { 'zh-Hans': '卡片反馈', 'zh-Hant': '卡片反饋' },
+      cardInfo: { 'zh-Hans': '卡片信息', 'zh-Hant': '卡片資訊' },
+      cardVersion: { 'zh-Hans': '卡片版本', 'zh-Hant': '卡片版本' },
+      feedbackContent: { 'zh-Hans': '反馈内容', 'zh-Hant': '反饋內容' },
+      secFrontExamples: { 'zh-Hans': '例句语境', 'zh-Hant': '例句語境' },
+      secFrontCloze: { 'zh-Hans': '例句填空', 'zh-Hant': '例句填空' },
+      secExamples: { 'zh-Hans': '例句', 'zh-Hant': '例句' },
+      secRelated: { 'zh-Hans': '关联词', 'zh-Hant': '關聯詞' },
+      secOpposite: { 'zh-Hans': '反义词', 'zh-Hant': '反義詞' },
+      supplement: { 'zh-Hans': '补充', 'zh-Hant': '補充' },
+      freqHigh: { 'zh-Hans': '高频', 'zh-Hant': '高頻' },
+      freqMid: { 'zh-Hans': '中频', 'zh-Hant': '中頻' },
+      freqLow: { 'zh-Hans': '低频', 'zh-Hant': '低頻' },
+      localAudio: { 'zh-Hans': '本地录音', 'zh-Hant': '本機錄音' },
+      synthAudio: { 'zh-Hans': '合成语音', 'zh-Hant': '合成語音' },
+      audioError: { 'zh-Hans': '无法播放，请检查音频或网络。', 'zh-Hant': '無法播放，請檢查音訊或網路。' },
+      blankLabel: { 'zh-Hans': '填空', 'zh-Hant': '填空' },
+    }
+    const lang = CONFIG().settings.lang
+    return translations[key]?.[lang] || ''
+  }
+
+  function getSpeakerSVG() {
+    return '<svg class="sf-symbol" viewBox="1 0 23 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>'
+  }
+
+  function getWaveformSVG() {
+    return '<svg class="sf-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"></path><path d="M8 7v10"></path><path d="M12 4v16"></path><path d="M16 7v10"></path><path d="M20 10v4"></path></svg>'
+  }
+
+  function getToday() {
+    return new Date().toLocaleDateString('sv-SE')
+  }
+
+  function parseVersion(tag) {
+    const date = tag.match(/^v?(\d{2}\.\d{2}\.\d{2})(?:_\S+)?$/)?.[1]
+    return date ? `v${date}` : ''
+  }
+
+  function getCurrentVersion(tags = getFieldText('Tags')) {
+    for (const part of tags.split(/\s+|::/)) {
+      const version = parseVersion(part)
+      if (version) return version
+    }
+    return ''
+  }
+
+  function loadVersionState() {
+    if (window.jlptVersionCheck) return window.jlptVersionCheck
+    let saved = { latest: '', nextCheck: 0 }
+    try {
+      const raw = localStorage.getItem('jlptVersionCheck')
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (parsed && typeof parsed.nextCheck === 'number') {
+          saved = { latest: parsed.latest || '', nextCheck: parsed.nextCheck }
+        }
+      }
+    } catch (e) {}
+    window.jlptVersionCheck = saved
+    return saved
+  }
+
+  function saveVersionState(state) {
+    try {
+      localStorage.setItem('jlptVersionCheck', JSON.stringify({
+        latest: state.latest || '',
+        nextCheck: state.nextCheck || 0,
+      }))
+    } catch (e) {}
+  }
+
+  async function fetchLatestVersion(state) {
+    try {
+      const response = await fetch('https://api.github.com/repos/5mdld/anki-jlpt-decks/releases/latest')
+      if (!response.ok) throw new Error(response.status)
+      const { tag_name } = await response.json()
+      const version = parseVersion(tag_name)
+      if (!version) throw new Error('Invalid release tag')
+      state.latest = version
+    } catch (err) {
+      console.error(err)
+    }
+    state.nextCheck = Date.now() + 24 * 60 * 60_000
+    saveVersionState(state)
+  }
+
+  function renderFeedbackLabel(current, shouldShowUpdate, isDeleted) {
+    const el = document.querySelector('.Feedback')
+    if (!el) return
+    const isUpdate = !isDeleted && !!shouldShowUpdate
+    el.classList.toggle('is-update', isUpdate)
+    el.removeAttribute('aria-disabled')
+    el.removeAttribute('title')
+    if (isUpdate) {
+      el.innerHTML = `<span class="UpdateDot"></span><span>${getTranslation('update')}</span>`
+      el.href = 'https://github.com/5mdld/anki-jlpt-decks/releases/latest'
+      return
+    }
+    el.textContent = current ? `${current} · ${getTranslation('feedback')}` : getTranslation('feedback')
+    if (document.querySelector('#FrontSide.reverse') && !isBackSide()) {
+      el.removeAttribute('href')
+      el.setAttribute('aria-disabled', 'true')
+      el.title = getTranslation('feedbackFlipHint')
+    } else {
+      el.href = getFeedbackLink()
+    }
+  }
+
+  async function checkVersion(force = false) {
+    const current = getCurrentVersion()
+    const el = document.querySelector('.Feedback')
+    const state = loadVersionState()
+    if (!state.pending && (force || (current && Date.now() >= state.nextCheck))) {
+      state.pending = fetchLatestVersion(state).finally(() => { delete state.pending })
+    }
+    if (!state.pending) return { current, latest: state.latest }
+    await state.pending
+    const { latest } = state
+    if (!el?.isConnected) return { current, latest }
+
+    const shouldShowUpdate = !current || (latest && current < latest)
+    renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
+    return { current, latest }
+  }
+
+  function getFeedbackLink(platform = 'github', VocabKanji = getFieldText('VocabKanjiText').trim(), NoteID = getFieldText('NoteID').trim()) {
+    const current = getCurrentVersion()
+    const urls = {
+      github: `https://github.com/5mdld/anki-jlpt-decks/issues/new?${Object.entries({
+        title: `[${getTranslation('cardFeedback')}] ${getToday()} 「${VocabKanji}」`,
+        body: `### ${getTranslation('cardInfo')}\n- ${getTranslation('cardVersion')}: ${current}\n- VocabKanji: ${VocabKanji}\n- NoteID: ${NoteID}\n\n### ${getTranslation('feedbackContent')}\n`
+      }).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')}`,
+    }
+    return urls[platform] || urls.github
+  }
+
+  function getPlatform() {
+    if (isAnkiWeb()) return 'ankiweb'
+    return ['ios', 'android', 'mac', 'win'].find(p => document.documentElement.className.includes(p)) || 'other'
+  }
+
+  function getDevice() {
+    if (isAnkiWeb()) return 'ankiweb'
+    return ['iphone', 'ipad'].find(p => document.documentElement.className.includes(p)) || 'other'
+  }
+
+  function isAnkiWeb() {
+    return !!document.getElementById('quiz')
+  }
+
+  function isBackSide() {
+    return !!document.getElementById('BackSide')
+  }
+
+  function cleanWord(word = getFieldText('VocabKanjiText')) {
+    return word.replace(/\[[^\]]*\]|\([^)]*\)|[0-9!@#$%^&*()_+\-='":\\|,.<>/?~～〜\s]+/g, '')
+  }
+
+  function wordReading() {
+    const kana = getFieldText('VocabFurigana').replace(/[\s〜～]/g, '')
+    return /^[ぁ-ゖァ-ヺー・]+$/.test(kana) ? kana : ''
+  }
+
+  function lookUp() {
+    const searchBtn = document.querySelector('.Search')
+    if (!searchBtn) return
+    const applyHref = () => {
+      const cleaned = cleanWord()
+      const { settings, dictOptions } = CONFIG()
+      const dict = settings.dict[getPlatform()]
+      const scheme = dictOptions[dict] || (dict?.includes('{query}') ? dict : '')
+      if (!scheme) {
+        searchBtn.title = getTranslation('dictionaryTip')
+        searchBtn.target = '_blank'
+        searchBtn.href = 'https://github.com/5mdld/anki-jlpt-decks/blob/main/README.md#%E4%BF%AE%E6%94%B9%E8%AF%8D%E5%85%B8%E8%B7%B3%E8%BD%AC%E9%93%BE%E6%8E%A5'
+        return
+      }
+      searchBtn.removeAttribute('title')
+      const href = scheme.replace('{query}', encodeURIComponent(cleaned))
+      searchBtn.href = href
+      if (/^https?:\/\//i.test(href)) {
+        searchBtn.target = '_blank'
+      } else {
+        searchBtn.removeAttribute('target')
+      }
+    }
+    applyHref()
+    if (searchBtn.dataset.bound === '1') return
+    searchBtn.dataset.bound = '1'
+    searchBtn.addEventListener('click', applyHref)
+  }
+
+  function forcePlayback() {
+    if (CONFIG().settings.playback !== 'force') return
+    const el = document.querySelector('.CardSide .VocabAudio .replay-button:not(.tts)')
+    if (!el || el.dataset.autoplay) return
+    el.dataset.autoplay = 'active'
+    try {
+      el.click()
+    } finally {
+      el.dataset.autoplay = 'done'
+    }
+  }
+
+  function syncBackLayout() {
+    const front = document.getElementById('FrontSide')
+    const back = document.getElementById('BackSide')
+    if (!front || !back) return
+    front.classList.add('is-back-active')
+    front.querySelector('.FrontSections')?.remove()
+
+    const sourceWrap = back.querySelector('.BackAudioSource')
+    const sourceAudio = sourceWrap?.querySelector('.VocabAudio')
+    const targetAudio = front.querySelector('.VocabAudio')
+    if (sourceAudio && targetAudio && sourceAudio !== targetAudio) {
+      targetAudio.replaceWith(sourceAudio)
+    }
+    sourceWrap?.remove()
+  }
+
+  function prepareCloze() {
+    const blank = () => {
+      const span = document.createElement('span')
+      span.className = 'ClozeBlank'
+      span.setAttribute('role', 'img')
+      span.setAttribute('aria-label', getTranslation('blankLabel'))
+      return span
+    }
+    const showRelations = CONFIG().settings.frontExamples === 'all'
+    const word = cleanWord()
+    const answers = [...new Set([word, wordReading()].filter(Boolean))].sort((a, b) => b.length - a.length)
+    const mask = (text, answer) => text.split(answer).flatMap((part, i) => i ? [blank(), part] : [part])
+
+    document.querySelectorAll('.FrontSections .SentKanji').forEach(line => {
+      const row = line.closest('.Sentence')
+      if (!row) return
+      const index = Number(row.dataset.index)
+      if (getType(index) !== '例') {
+        if (!showRelations || line.querySelector('.ClozeBlank')) return
+        let text = line.textContent.trim()
+        if (answers.includes(text)) {
+          const reading = getFieldText(`SentReading${index + 1}`).replace(/\s/g, '')
+          if (reading) text = reading
+        }
+        let parts = [text]
+        for (const answer of answers) {
+          parts = parts.flatMap(part => typeof part === 'string' ? mask(part, answer) : [part])
+        }
+        line.textContent = ''
+        line.append(...parts)
+        return
+      }
+      line.querySelectorAll('b, strong').forEach(mark => mark.replaceWith(blank()))
+      if (word.length > 1 && /[一-龠々]/.test(word)) {
+        for (const node of Array.from(line.childNodes)) {
+          if (node.nodeType === 3 && node.data.includes(word)) {
+            node.replaceWith(...mask(node.data, word))
+          }
+        }
+      }
+      if (!line.querySelector('.ClozeBlank')) row.remove()
+    })
+  }
+
+  function hideFurigana() {
+    if (CONFIG().settings.display === 'kanji') {
+      document.querySelectorAll('.VocabKanji rt').forEach(rt => {
+        rt.style.display = isBackSide() ? '' : 'none'
+      })
+    }
+  }
+
+  function hideKanji() {
+    if (CONFIG().settings.display === 'kana') {
+      if (isBackSide()) {
+        updateText('.VocabKanji span[lang="ja"]', getFieldHTML('VocabKanjiFuri'))
+        return
+      }
+      const rawKanji = getFieldText('VocabKanjiRaw').trim()
+      const keepOriginal = !wordReading() || /^[ァ-ヴー]+$/.test(rawKanji)
+      updateText('.VocabKanji span[lang="ja"]', keepOriginal ? getFieldHTML('VocabKanjiKanji') : getFieldHTML('VocabFurigana'))
+    }
+  }
+
+  function renderFrontPitch() {
+    if (!CONFIG().settings.frontPitch || document.querySelector('#FrontSide.reverse')) return
+    const pitch = getFieldText('VocabPitch').trim()
+    const kanjiEl = document.querySelector('#FrontSide .VocabKanji')
+    if (!pitch || !kanjiEl) return
+    if (!kanjiEl.querySelector('.VocabPitch')) {
+      const span = document.createElement('span')
+      span.className = 'VocabPitch'
+      span.lang = 'ja'
+      span.textContent = pitch
+      kanjiEl.appendChild(span)
+    }
+    document.querySelector('#BackSide .ReadingRow .VocabPitch')?.remove()
+  }
+
+  function updateText(selector, html) {
+    if (!html) return
+    const el = document.querySelector(selector)
+    if (el) el.innerHTML = html
+  }
+
+  function getTags(tags = getFieldText('Tags')) {
+    const ignoreTags = ['$', '^']
+    const deleteTags = ['del', 'delete', 'remove', 'outdated']
+
+    const rawTags = tags.split(/\s+/)
+      .map(tag => tag.split('::').pop())
+      .filter(tag => !parseVersion(tag))
+      .map(tag => tag.split('-').pop())
+      .filter(tag => tag && !ignoreTags.some(prefix => tag.startsWith(prefix)))
+
+    const deleted = rawTags.filter(tag => deleteTags.includes(tag))
+    const normal = rawTags.filter(tag => !deleteTags.includes(tag))
+
+    const compareTags = (a, b) => {
+      const getPriority = s => s.startsWith('N') ? 0 : /^[a-zA-Z]/.test(s) ? 1 : 2
+      const pa = getPriority(a)
+      const pb = getPriority(b)
+      if (pa !== pb) return pa - pb
+      return a.localeCompare(b)
+    }
+    const sorted = [...normal].sort(compareTags)
+
+    return {
+      all: [...sorted, ...deleted],
+      normal: sorted,
+      deleted,
+      formatted: [...sorted, ...deleted].join('・'),
+      isDeleted: deleted.length > 0,
+    }
+  }
+
+  function renderTags() {
+    const container = document.querySelector('.Level')
+    if (!container) return
+    const { normal, deleted } = getTags()
+    const pills = []
+
+    const localizeFreq = freq => {
+      if (freq === '高频' || freq === '高頻') return { text: getTranslation('freqHigh'), cls: 'TagPill--high' }
+      if (freq === '中频' || freq === '中頻') return { text: getTranslation('freqMid'), cls: '' }
+      if (freq === '低频' || freq === '低頻') return { text: getTranslation('freqLow'), cls: '' }
+      return { text: freq, cls: '' }
+    }
+
+    normal.forEach(tag => {
+      if (tag.toUpperCase() === 'JLPT') return
+      const match = tag.match(/^(N[1-5])(高频|中频|低频|高頻|中頻|低頻)$/)
+      if (match) {
+        pills.push({ text: match[1], cls: 'TagPill--level' })
+        pills.push(localizeFreq(match[2]))
+      } else if (/^N[1-5]$/.test(tag)) {
+        pills.push({ text: tag, cls: 'TagPill--level' })
+      } else if (tag === 'カタカナ語' || tag === 'オノマトペ' || tag === '慣用句' || tag === '敬語') {
+        pills.push({ text: tag, cls: 'TagPill--special', lang: 'ja' })
+      } else {
+        pills.push({ text: tag, cls: '' })
+      }
+    })
+
+    deleted.forEach(tag => {
+      pills.push({ text: tag, cls: 'TagPill--deleted' })
+    })
+
+    container.textContent = ''
+    pills.forEach(p => {
+      const span = document.createElement('span')
+      span.className = p.cls ? `TagPill ${p.cls}` : 'TagPill'
+      if (p.lang) span.lang = p.lang
+      span.textContent = p.text
+      container.appendChild(span)
+    })
+  }
+
+  function setLang() {
+    renderTags()
+    const current = getCurrentVersion()
+    const cachedLatest = loadVersionState().latest
+    const shouldShowUpdate = !current || (cachedLatest && current < cachedLatest)
+    renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
+
+    const lang = CONFIG().settings.lang
+    document.documentElement.lang = lang
+
+    document.querySelectorAll('.CalloutLabel').forEach(el => {
+      el.textContent = getTranslation('supplement')
+    })
+
+    const posEl = document.querySelector('.VocabPoS')
+    if (posEl && !posEl.textContent.trim()) {
+      posEl.textContent = '名'
+    }
+
+    if (lang === 'zh-Hant') {
+      updateText('.VocabDef', getFieldHTML('VocabDefTC'))
+      const defs = [
+        getFieldHTML('SentDefTC1'),
+        getFieldHTML('SentDefTC2'),
+        getFieldHTML('SentDefTC3'),
+        getFieldHTML('SentDefTC4'),
+      ]
+      document.querySelectorAll('.Sentence').forEach(li => {
+        const idx = Number(li.dataset.index)
+        const defEl = li.querySelector('.SentDef')
+        if (defEl && defs[idx]) {
+          defEl.innerHTML = defs[idx]
+        }
+      })
+    }
+  }
+
+  function removeSpaces() {
+    document.querySelectorAll('.VocabPlus, .VocabPoS, .SentKanji, .SentFurigana').forEach(el => {
+      if (el.dataset.spacesCleaned === '1') return
+      el.dataset.spacesCleaned = '1'
+      el.innerHTML = el.innerHTML
+        .replace(/[ \t]*\r?\n[ \t]*/g, '')
+        .replace(/>[ \t]+</g, '><')
+        .replace(/(<[^>]+>)|[ \t]+/g, (m, tag) => tag || '')
+    })
+  }
+
+  function hideDuplicateVocabPlus() {
+    const plusEl = document.querySelector('#BackSide .VocabPlus')
+    if (!plusEl || plusEl.dataset.plusDeduped === '1') return
+    plusEl.dataset.plusDeduped = '1'
+    const plainWord = getFieldText('VocabKanjiText').replace(/\s+/g, '')
+    if (!plainWord) return
+    const segs = plusEl.innerHTML.split('；')
+    const firstPlain = (segs[0] || '').replace(/<rt[^>]*>[\s\S]*?<\/rt>|<[^>]+>|\s+/g, '')
+    if (firstPlain !== plainWord) return
+    segs.shift()
+    const remaining = segs.join('；').trim()
+    if (remaining) {
+      plusEl.innerHTML = remaining
+    } else {
+      const target = plusEl.closest('.VocabPlusCallout') || plusEl
+      target.remove()
+    }
+  }
+
+  function getType(index) {
+    return getFieldText(`SentType${index + 1}`).trim() || '例'
+  }
+
+  function organizeSections(rootSelector, isFront) {
+    const wrapper = document.querySelector(rootSelector)
+    if (!wrapper || wrapper.dataset.organized === '1') return
+
+    const items = Array.from(wrapper.querySelectorAll('.Sentence'))
+    if (items.length === 0) {
+      wrapper.style.display = 'none'
+      wrapper.dataset.organized = '1'
+      return
+    }
+
+    if (isFront) {
+      const mode = CONFIG().settings.frontExamples
+      if (mode === 'none') {
+        wrapper.style.display = 'none'
+        wrapper.dataset.organized = '1'
+        return
+      }
+      if (mode === 'examples') {
+        items.forEach(li => {
+          if (getType(Number(li.dataset.index)) !== '例') li.remove()
+        })
+      }
+    }
+
+    const activeItems = Array.from(wrapper.querySelectorAll('.Sentence'))
+    const examples = []
+    const synonyms = []
+    const antonyms = []
+
+    activeItems.forEach(li => {
+      const type = getType(Number(li.dataset.index))
+      if (type === '例') {
+        examples.push(li)
+      } else if (type.startsWith('対')) {
+        antonyms.push(li)
+      } else {
+        synonyms.push(li)
+      }
+    })
+
+    const fragment = document.createDocumentFragment()
+    const buildSection = (titleText, listItems, sectionKey) => {
+      if (!listItems.length) return
+      const section = document.createElement('section')
+      section.className = 'SectionBlock'
+      section.dataset.section = sectionKey
+
+      const title = document.createElement('div')
+      title.className = 'SectionTitle'
+      title.textContent = titleText
+
+      const ul = document.createElement('ul')
+      ul.className = 'SentenceList GroupedCard'
+      listItems.forEach(li => ul.appendChild(li))
+
+      section.appendChild(title)
+      section.appendChild(ul)
+      fragment.appendChild(section)
+    }
+
+    const frontTitleKey = document.querySelector('#FrontSide.reverse') ? 'secFrontCloze' : 'secFrontExamples'
+    buildSection(
+      isFront ? getTranslation(frontTitleKey) : getTranslation('secExamples'),
+      examples,
+      'examples'
+    )
+    buildSection(getTranslation('secRelated'), synonyms, 'synonyms')
+    buildSection(getTranslation('secOpposite'), antonyms, 'antonyms')
+
+    wrapper.textContent = ''
+    wrapper.appendChild(fragment)
+    if (!wrapper.children.length) {
+      wrapper.style.display = 'none'
+    }
+    wrapper.dataset.organized = '1'
+  }
+
+  function markWords() {
+    const wordRegex = /[一-龠々ヵヶ]+|[ぁ-んァ-ヴー]+/g
+    const kanjiRegex = /[一-龠々ヵヶ]/
+    const cleaned = cleanWord()
+    const parts = cleaned.match(wordRegex) ?? []
+    if (parts.length === 0) return
+
+    const regexParts = parts.map(part => {
+      return kanjiRegex.test(part)
+        ? `(?:<ruby>(?:<rb>)?${part}(?:</rb>)?<rt>[^<]+</rt></ruby>|${part})`
+        : `(?:<ruby>(?:<rb>)?[^<]+(?:</rb>)?<rt>${part}</rt></ruby>|${part})`
+    })
+    const regex = new RegExp(regexParts.join('(?:\\s*?)'), 'g')
+
+    document.querySelectorAll('.SentKanji, .SentFurigana').forEach(el => {
+      const li = el.closest('.Sentence')
+      const idx = li ? Number(li.dataset.index) : 0
+      const type = getType(idx)
+      if (el.querySelector('b, i, u, span, strong') || type !== '例') return
+      el.innerHTML = el.innerHTML
+        .replace(regex, match => `<strong>${match}</strong>`)
+        .replace(/[～〜]/g, `<strong>${cleaned}</strong>`)
+    })
+  }
+
+  function highlightWords() {
+    document.querySelectorAll('.SentFurigana').forEach(el => {
+      if (el.querySelector('b, i, u, span')) return
+      const li = el.closest('.Sentence')
+      const idx = li ? Number(li.dataset.index) : 0
+      const type = getType(idx)
+      const prefix = type.match(/^(関|対)/)
+      if (!prefix) return
+      const tag = prefix[1] === '関' ? 'synonym' : 'antonym'
+      el.innerHTML = `<span class="${tag}">${el.innerHTML.trim()}</span>`
+    })
+  }
+
+  function showHint() {
+    if (isBackSide()) {
+      document.querySelectorAll('#FrontSide a.hint').forEach(hint => { hint.style.display = 'none' })
+    }
+  }
+
+  function stopCardAudio() {
+    const audio = window.jlptAudio
+    if (audio) {
+      audio.onended = null
+      audio.pause()
+      window.jlptAudio = null
+    }
+    document.querySelectorAll('.CardSide .replay-button.playing').forEach(btn => {
+      btn.classList.remove('playing')
+      if (btn.hasAttribute('aria-pressed')) btn.setAttribute('aria-pressed', 'false')
+    })
+  }
+
+  function setupAudio() {
+    const { enable, hotkey, domain, params } = CONFIG().settings.tts
+    const back = document.getElementById('BackSide')
+    const host = back || document.getElementById('FrontSide')
+    if (!host) return
+    const speechPlayers = []
+
+    function bind(button, audio, isSynth, text) {
+      if (button?.dataset.audioBound === '1') {
+        if (button.jlptPlay) speechPlayers.push(button.jlptPlay)
+        return
+      }
+      const slot = (button || audio)?.closest('.VocabAudio, .SentAudio')
+      if (!slot) return
+      if (!button) {
+        button = document.createElement('a')
+        button.href = '#play'
+        slot.appendChild(button)
+      }
+      if (audio && button.contains(audio)) button.before(audio)
+      button.classList.add('replay-button', 'soundLink')
+      if (isSynth) button.classList.add('tts')
+      button.innerHTML = isSynth ? getWaveformSVG() : getSpeakerSVG()
+      const labelPrefix = isSynth ? getTranslation('synthAudio') : getTranslation('localAudio')
+      button.title = text ? `${labelPrefix}「${text}」` : labelPrefix
+      button.setAttribute('aria-label', button.title)
+      button.setAttribute('role', 'button')
+      button.tabIndex = 0
+      button.addEventListener('click', e => {
+        if (e.detail > 0 && document.activeElement === button) button.blur()
+      }, true)
+      button.addEventListener('keydown', e => {
+        if (e.key !== ' ' && e.key !== 'Enter') return
+        e.preventDefault()
+        e.stopPropagation()
+        if (!e.repeat) button.click()
+      })
+
+      if (!audio) {
+        button.addEventListener('click', () => {
+          stopCardAudio()
+          if (button.dataset.autoplay === 'active') return
+          button.classList.add('playing')
+          setTimeout(() => button.classList.remove('playing'), 450)
+        }, true)
+        button.dataset.audioBound = '1'
+        return
+      }
+
+      audio.removeAttribute('controls')
+      button.setAttribute('aria-pressed', 'false')
+
+      const showError = () => {
+        if (window.jlptAudio !== audio || !host.isConnected) return
+        stopCardAudio()
+        host.querySelector('.audio-error')?.remove()
+        const msg = document.createElement('p')
+        msg.className = 'audio-error'
+        msg.setAttribute('role', 'status')
+        msg.textContent = getTranslation('audioError')
+        host.prepend(msg)
+      }
+      audio.addEventListener('error', showError)
+
+      const play = async next => {
+        stopCardAudio()
+        host.querySelector('.audio-error')?.remove()
+        if (isSynth && !audio.firstChild) {
+          const voices = params.voiceName.split(',').map(v => v.trim()).filter(Boolean)
+          const voiceName = voices[Math.floor(Math.random() * voices.length)] || ''
+          const spoken = slot.classList.contains('VocabAudio') ? (wordReading() || text) : text
+          const query = new URLSearchParams({ ...params, voiceName, text: spoken.replace(/・/g, '、') })
+          domain.forEach((url, index) => {
+            const source = document.createElement('source')
+            source.src = `${url.replace(/\/+$/, '')}/api/aiyue?${query}`
+            source.type = 'audio/mpeg'
+            if (index === domain.length - 1) source.addEventListener('error', showError)
+            audio.appendChild(source)
+          })
+        }
+        window.jlptAudio = audio
+        button.classList.add('playing')
+        button.setAttribute('aria-pressed', 'true')
+        audio.onended = () => {
+          if (window.jlptAudio !== audio) return
+          stopCardAudio()
+          if (next && host.isConnected) next()
+        }
+        try {
+          if (audio.error || audio.networkState === 3) audio.load()
+          if (audio.readyState > 0) audio.currentTime = 0
+          await audio.play()
+        } catch (err) {
+          if (err?.name !== 'AbortError') showError()
+        }
+      }
+
+      button.addEventListener('click', e => {
+        e.preventDefault()
+        if (window.jlptAudio === audio) stopCardAudio()
+        else play()
+      })
+
+      if (isSynth) {
+        button.jlptPlay = play
+        speechPlayers.push(play)
+      }
+      button.dataset.audioBound = '1'
+    }
+
+    document.querySelectorAll('.CardSide .VocabAudio, .CardSide .SentAudio').forEach(slot => {
+      const row = slot.closest('.Sentence')
+      const text = getFieldText(row ? `SentKanjiText${Number(row.dataset.index) + 1}` : 'VocabKanjiText').trim()
+      const buttons = Array.from(slot.querySelectorAll('.replay-button, .soundLink'))
+        .filter(btn => !btn.parentElement?.closest('.replay-button, .soundLink'))
+      const audios = Array.from(slot.querySelectorAll('audio'))
+
+      if (buttons.length || audios.length) {
+        const count = Math.max(buttons.length, audios.length)
+        for (let i = 0; i < count; i++) bind(buttons[i], audios[i], false, text)
+        return
+      }
+      if (slot.textContent.trim() || slot.querySelector(':not(br)')) return
+      slot.textContent = ''
+      if (!back || !['fallback', 'always'].includes(enable) || !text || !domain.length) return
+      const audio = document.createElement('audio')
+      audio.preload = 'none'
+      slot.appendChild(audio)
+      bind(null, audio, true, text)
+    })
+
+    if (!back || !hotkey || !speechPlayers.length) return
+    document.jlptAudioKeydown = e => {
+      if (
+        !back.isConnected ||
+        e.metaKey || e.ctrlKey || e.altKey || e.repeat ||
+        e.key.toLowerCase() !== hotkey.toLowerCase() ||
+        e.target?.closest?.('input, textarea, select, [contenteditable]')
+      ) return
+      e.preventDefault()
+      let idx = 0
+      const next = () => { if (idx < speechPlayers.length) speechPlayers[idx++](next) }
+      next()
+    }
+    document.addEventListener('keydown', document.jlptAudioKeydown)
+  }
+
+  function autoCopyWord() {
+    if (!CONFIG().settings.autoCopy[getDevice()]) return
+    const back = document.getElementById('BackSide')
+    setTimeout(async () => {
+      if (!back?.isConnected) return
+      try {
+        await navigator.clipboard.writeText(cleanWord())
+      } catch (err) {
+        console.error(err)
+      }
+    }, 0)
+  }
+
+  function setupCard() {
+    const front = document.getElementById('FrontSide')
+    if (!front) return false
+    const back = isBackSide()
+    const side = back ? 'back' : 'front'
+    if (front.dataset.ready === side || front.dataset.initializing) return false
+    front.dataset.initializing = side
+    try {
+      cachedConfig = null
+      stopCardAudio()
+      if (document.jlptAudioKeydown) {
+        document.removeEventListener('keydown', document.jlptAudioKeydown)
+        delete document.jlptAudioKeydown
+      }
+      persistFonts()
+      if (back) syncBackLayout()
+      setLang()
+      lookUp()
+      removeSpaces()
+      markWords()
+      if (back) {
+        hideDuplicateVocabPlus()
+        document.getElementById('BackSide')?.classList.toggle('hide-sent-ruby', CONFIG().settings.backRuby === false)
+        organizeSections('#BackSide .BackSections', false)
+        highlightWords()
+        showHint()
+      } else {
+        if (front.classList.contains('reverse')) prepareCloze()
+        organizeSections('#FrontSide .FrontSections', true)
+        const frontSections = front.querySelector('.FrontSections')
+        if (frontSections) frontSections.hidden = false
+      }
+      setupAudio()
+      hideKanji()
+      hideFurigana()
+      renderFrontPitch()
+      checkVersion()
+      front.dataset.ready = side
+      return true
+    } finally {
+      delete front.dataset.initializing
+    }
+  }
+
+  function startCard(retry = true) {
+    const front = document.getElementById('FrontSide')
+    const back = document.getElementById('BackSide')
+    try {
+      if (!setupCard() || !back) return
+    } catch (err) {
+      console.error(err)
+      if (retry) {
+        setTimeout(() => {
+          if (front?.isConnected && back === document.getElementById('BackSide')) startCard(false)
+        }, 0)
+      }
+      return
+    }
+    autoCopyWord()
+    if (retry && typeof onShownHook !== 'undefined') {
+      onShownHook.push(() => { if (back.isConnected) forcePlayback() })
+    } else {
+      forcePlayback()
+    }
+  }
+</script>
+
+<script>
+  if (!document.getElementById('jlpt-back') && !isBackSide()) startCard()
+</script>
+
+{{/Alt2}}
