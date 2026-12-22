@@ -36,6 +36,7 @@
 ### 范围、分类与排序
 
 - 词条基于 2010 年改制后的 [JLPT 真题](https://github.com/astraJLPT/astraJLPT-Editorial) 整理。
+- 为控制噪音，真题并非全量收录：纯语法句型与助词、整句谚语、生僻动植物与窄领域术语、过时／古雅冷门词、低频具体菜名与场景道具词，以及简单透明组合和已被常用词覆盖的极低频外来语一般不予收录。
 - N5、N4 按作者主观判断由易到难排列；N3 及以上各子牌组大致按 [JPDB v2.2](https://github.com/Kuuuube/yomitan-dictionaries?tab=readme-ov-file#jpdb-v22-frequency) 词频由高到低排列。
 
 N3–N1 按真题出现次数分级（同套真题中多次出现仅计 1 次）：
