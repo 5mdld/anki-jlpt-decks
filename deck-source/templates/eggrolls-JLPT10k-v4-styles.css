@@ -116,6 +116,10 @@ body,
   padding: 0;
 }
 
+#content {
+  width: 100%;
+}
+
 #qa {
   container-type: inline-size;
   width: 100%;
@@ -323,24 +327,22 @@ body,
 }
 
 .CardSide {
-  --fluid: clamp(0px, (100 * var(--card-unit) - 440px) / 180, 1px);
+  --text-caption: 12.5px;
+  --text-subhead: 15.5px;
+  --text-body: 18px;
+  --text-title3: 20.5px;
+  --text-hero: 38px;
 
-  --text-caption: calc(12.5px + 0.5 * var(--fluid));
-  --text-subhead: calc(15.5px + 2 * var(--fluid));
-  --text-body: calc(18px + 3 * var(--fluid));
-  --text-title3: calc(20.5px + 2.5 * var(--fluid));
-  --text-hero: calc(38px + 4 * var(--fluid));
-
-  --radius-card: calc(min(16px, 4.2 * var(--card-unit)) + 2 * var(--fluid));
-  --radius-callout: min(10px, 2.8 * var(--card-unit));
-  --page-pad-x: calc(min(12px, 3 * var(--card-unit)) + 10 * var(--fluid));
-  --page-pad-top: calc(min(6px, 1.6 * var(--card-unit)) + 8 * var(--fluid));
-  --page-pad-bottom: calc(min(18px, 4.5 * var(--card-unit)) + 6 * var(--fluid));
-  --card-pad-x: calc(min(15px, 3.8 * var(--card-unit)) + 5 * var(--fluid));
-  --card-pad-y: calc(min(11px, 3 * var(--card-unit)) + 3 * var(--fluid));
-  --section-gap: calc(min(10px, 2.8 * var(--card-unit)) + 3 * var(--fluid));
-  --hero-btn: min(max(44px, 2.2em), 17 * var(--card-unit), 84px);
-  --sent-btn: min(max(44px, 2.0em), 15 * var(--card-unit), 76px);
+  --radius-card: 16px;
+  --radius-callout: 10px;
+  --page-pad-x: 12px;
+  --page-pad-top: 6px;
+  --page-pad-bottom: 18px;
+  --card-pad-x: 15px;
+  --card-pad-y: 11px;
+  --section-gap: 10px;
+  --hero-btn: 48px;
+  --sent-btn: 44px;
 
   font-size: var(--text-body);
   width: 100%;
@@ -348,7 +350,31 @@ body,
   margin: 0 auto;
   padding-left: var(--page-pad-x);
   padding-right: var(--page-pad-x);
+  overflow-x: hidden;
   overflow-x: clip;
+}
+
+@supports (width: clamp(1px, 1vw, 2px)) {
+  .CardSide {
+    --fluid: clamp(0px, (100 * var(--card-unit) - 440px) / 180, 1px);
+
+    --text-caption: calc(12.5px + 0.5 * var(--fluid));
+    --text-subhead: calc(15.5px + 2 * var(--fluid));
+    --text-body: calc(18px + 3 * var(--fluid));
+    --text-title3: calc(20.5px + 2.5 * var(--fluid));
+    --text-hero: calc(38px + 4 * var(--fluid));
+
+    --radius-card: calc(min(16px, 4.2 * var(--card-unit)) + 2 * var(--fluid));
+    --radius-callout: min(10px, 2.8 * var(--card-unit));
+    --page-pad-x: calc(min(12px, 3 * var(--card-unit)) + 10 * var(--fluid));
+    --page-pad-top: calc(min(6px, 1.6 * var(--card-unit)) + 8 * var(--fluid));
+    --page-pad-bottom: calc(min(18px, 4.5 * var(--card-unit)) + 6 * var(--fluid));
+    --card-pad-x: calc(min(15px, 3.8 * var(--card-unit)) + 5 * var(--fluid));
+    --card-pad-y: calc(min(11px, 3 * var(--card-unit)) + 3 * var(--fluid));
+    --section-gap: calc(min(10px, 2.8 * var(--card-unit)) + 3 * var(--fluid));
+    --hero-btn: min(max(44px, 2.2em), 17 * var(--card-unit), 84px);
+    --sent-btn: min(max(44px, 2.0em), 15 * var(--card-unit), 76px);
+  }
 }
 
 #FrontSide {
@@ -356,7 +382,10 @@ body,
   padding-bottom: var(--page-pad-bottom);
 }
 
-#FrontSide.is-back-active,
+#FrontSide.is-back-active {
+  padding-bottom: 0;
+}
+
 #qa:has(#BackSide) #FrontSide {
   padding-bottom: 0;
 }
@@ -475,6 +504,7 @@ a.Feedback.is-update {
   background: var(--tint-green-bg);
   color: var(--tint-green);
   padding: 0.26em 0.72em;
+  transition: transform 0.15s ease;
 }
 
 .UpdateDot {
@@ -494,7 +524,13 @@ a.Feedback.is-update {
   box-shadow: var(--card-shadow);
 }
 
-#FrontSide.is-back-active .HeroCard,
+#FrontSide.is-back-active .HeroCard {
+  border-bottom-width: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: none;
+}
+
 #qa:has(#BackSide) #FrontSide .HeroCard {
   border-bottom-width: 0;
   border-bottom-left-radius: 0;
@@ -502,12 +538,18 @@ a.Feedback.is-update {
   box-shadow: none;
 }
 
-#FrontSide:not(.reverse).is-back-active .HeroCard,
+#FrontSide:not(.reverse).is-back-active .HeroCard {
+  padding-bottom: 2px;
+}
+
 #qa:has(#BackSide) #FrontSide:not(.reverse) .HeroCard {
   padding-bottom: 2px;
 }
 
-#FrontSide.reverse.is-back-active .HeroCard,
+#FrontSide.reverse.is-back-active .HeroCard {
+  padding-bottom: 9px;
+}
+
 #qa:has(#BackSide) #FrontSide.reverse .HeroCard {
   padding-bottom: 9px;
 }
@@ -582,7 +624,8 @@ a.Feedback.is-update {
   justify-content: center;
   gap: 2px;
   margin-right: calc(-0.14 * var(--sent-btn));
-  margin-block: calc(-0.14 * var(--sent-btn));
+  margin-top: calc(-0.14 * var(--sent-btn));
+  margin-bottom: calc(-0.14 * var(--sent-btn));
 }
 
 .VocabAudio audio,
@@ -715,7 +758,8 @@ a.Feedback.is-update {
 .reverse-title {
   font-size: var(--text-title3);
   line-height: 1.48;
-  padding-block: 2px;
+  padding-top: 2px;
+  padding-bottom: 2px;
 }
 
 .reverse-title .VocabPoS {
@@ -759,7 +803,8 @@ a.Feedback.is-update {
   max-width: 100%;
   vertical-align: -0.15em;
   height: 1.15em;
-  margin-inline: 0.12em;
+  margin-left: 0.12em;
+  margin-right: 0.12em;
   border-radius: 0.28em 0.28em 0.11em 0.11em;
 }
 
@@ -802,6 +847,7 @@ a.Feedback.is-update {
   align-items: center;
   justify-content: space-between;
   gap: min(6px, 1.8 * var(--card-unit));
+  padding: 10px var(--card-pad-x);
   padding: min(10px, 2.8 * var(--card-unit)) var(--card-pad-x);
 }
 
@@ -968,7 +1014,8 @@ a.Feedback.is-update {
   width: var(--sent-btn);
   height: var(--sent-btn);
   margin-right: calc(-0.14 * var(--sent-btn));
-  margin-block: calc(-0.18 * var(--sent-btn));
+  margin-top: calc(-0.18 * var(--sent-btn));
+  margin-bottom: calc(-0.18 * var(--sent-btn));
 }
 
 .CardSide .replay-button {
@@ -988,7 +1035,10 @@ a.Feedback.is-update {
 .CardSide .replay-button::after {
   content: '';
   position: absolute;
-  inset: 6%;
+  top: 6%;
+  right: 6%;
+  bottom: 6%;
+  left: 6%;
   border-radius: 50%;
   background: transparent;
   z-index: 0;
@@ -1043,17 +1093,23 @@ a.Feedback.is-update {
 .CardSide .replay-button svg {
   position: relative;
   z-index: 1;
+  width: 20px !important;
+  height: 20px !important;
   width: min(1.00em, 54%) !important;
   height: min(1.00em, 54%) !important;
   display: block;
 }
 
 .CardSide a.Search svg {
+  width: 20px !important;
+  height: 20px !important;
   width: min(0.98em, 50%) !important;
   height: min(0.98em, 50%) !important;
 }
 
 .CardSide .VocabAudio .replay-button svg {
+  width: 24px !important;
+  height: 24px !important;
   width: min(1.15em, 58%) !important;
   height: min(1.15em, 58%) !important;
 }
