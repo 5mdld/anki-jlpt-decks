@@ -270,10 +270,11 @@ body,
   --tint-red-bg: rgba(255, 105, 97, 0.18);
 }
 
-html,
 body,
 .card,
-.card.nightMode {
+.card.nightMode,
+.card.night_mode,
+.card.night-mode {
   background-color: var(--bg-grouped);
   color: var(--label-primary);
   text-align: left;
