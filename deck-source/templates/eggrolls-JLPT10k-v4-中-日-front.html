@@ -1017,10 +1017,25 @@
       return
     }
     autoCopyWord()
+    if (CONFIG().settings.playback !== 'force') return
+    const isIOS = getPlatform() === 'ios' || getDevice() === 'iphone' || getDevice() === 'ipad'
+    const schedulePlayback = () => {
+      if (!isIOS) {
+        if (back.isConnected) forcePlayback()
+        return
+      }
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            if (back.isConnected) forcePlayback()
+          }, 80)
+        })
+      })
+    }
     if (retry && typeof onShownHook !== 'undefined') {
-      onShownHook.push(() => { if (back.isConnected) forcePlayback() })
+      onShownHook.push(schedulePlayback)
     } else {
-      forcePlayback()
+      schedulePlayback()
     }
   }
 </script>
