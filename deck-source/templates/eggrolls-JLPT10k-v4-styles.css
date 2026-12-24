@@ -39,7 +39,7 @@
    *   'dicttango'   DictTango [android]
    *   'goldendict'  GoldenDict-ng [win]
    *
-   * 自定义链接示例：--cfg-dict-win: 'https://example.com/?q={query}';
+   * 自定义链接示例：--cfg-dict-*: 'https://example.com/?q={query}';
    */
   --cfg-dict-ios: 'mazii';
   --cfg-dict-android: 'mazii';

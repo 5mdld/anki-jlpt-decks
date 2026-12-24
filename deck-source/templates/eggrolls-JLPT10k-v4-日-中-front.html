@@ -101,84 +101,13 @@
 </main>
 
 <script>
+  /* =====================================================================
+   * ⚠️ 请勿在此处修改卡片设置！
+   * v4 起所有选项（简繁、词典、显示、音频、TTS）均已移至「样式（CSS）」顶部，
+   * 脚本中的默认值仅在对应的 CSS 配置缺失或无法解析时使用。
+   * ===================================================================== */
+
   let cachedConfig = null
-
-  function CONFIG() {
-    if (cachedConfig) return cachedConfig
-    const target = document.querySelector('.CardSide') || document.querySelector('.card') || document.getElementById('qa') || document.documentElement
-    const style = target ? getComputedStyle(target) : null
-    const raw = name => (style ? style.getPropertyValue(name) : '').trim().replace(/^['"‘’“”]|['"‘’“”]$/g, '').trim()
-    const str = (name, fallback) => raw(name) || fallback
-    const bool = (name, fallback) => {
-      const v = raw(name).toLowerCase()
-      return v === 'true' ? true : v === 'false' ? false : fallback
-    }
-    const num = (name, fallback) => {
-      const v = raw(name)
-      const n = v === '' ? NaN : Number(v)
-      return Number.isFinite(n) ? n : fallback
-    }
-    const list = (name, fallback) => {
-      const items = raw(name).split(',').map(s => s.trim()).filter(Boolean)
-      return items.length ? items : fallback
-    }
-
-    const settings = {
-      lang: str('--cfg-lang', 'zh-Hans'),
-      dict: {
-        ios: str('--cfg-dict-ios', 'mazii'),
-        android: str('--cfg-dict-android', 'mazii'),
-        mac: str('--cfg-dict-mac', 'dict'),
-        win: str('--cfg-dict-win', 'mazii'),
-        ankiweb: str('--cfg-dict-ankiweb', 'mazii'),
-        other: str('--cfg-dict-other', 'mazii'),
-      },
-      display: str('--cfg-display', 'default'),
-      frontPitch: bool('--cfg-front-pitch', false),
-      frontExamples: str('--cfg-front-examples', 'examples'),
-      backRuby: bool('--cfg-back-ruby', true),
-      playback: str('--cfg-playback', 'force'),
-      autoCopy: {
-        ipad: bool('--cfg-autocopy-ipad', true),
-        iphone: bool('--cfg-autocopy-iphone', false),
-        ankiweb: bool('--cfg-autocopy-ankiweb', false),
-      },
-      tts: {
-        enable: str('--cfg-tts-enable', 'never'),
-        hotkey: str('--cfg-tts-hotkey', 'G'),
-        domain: list('--cfg-tts-domain', ['https://ms-ra-forwarder-for-ifreetime-five-steel.vercel.app/']),
-        params: {
-          voiceName: str('--cfg-tts-voice', 'ja-JP-KeitaNeural,ja-JP-NanamiNeural'),
-          speed: num('--cfg-tts-speed', -4),
-        }
-      }
-    }
-
-    const dictOptions = {
-      'moji': 'mojisho://?search={query}',
-      'mojidict': 'https://www.mojidict.com/searchText/{query}',
-      'dict': 'dict://{query}',
-      'eudic': 'eudic://dict/{query}',
-      'goldendict': 'goldendict://{query}',
-      'dicttango': 'dttp://app.dicttango/WordLookup?word={query}',
-      'monokakido': 'mkdictionaries:///?text={query}',
-      'google': 'https://www.google.com/search?q={query}',
-      'weblio': 'https://www.weblio.jp/content/{query}',
-      'weblioCJJC': 'https://cjjc.weblio.jp/content/{query}',
-      'takoboto': 'https://takoboto.jp/?q={query}',
-      'mazii': settings.lang === 'zh-Hant'
-        ? 'https://mazii.net/zh-TW/search/word/jatw/{query}'
-        : 'https://mazii.net/zh-CN/search/word/jacn/{query}',
-      'maziiCN': 'https://mazii.net/zh-CN/search/word/jacn/{query}',
-      'maziiTW': 'https://mazii.net/zh-TW/search/word/jatw/{query}',
-      'jisho': 'https://jisho.org/search/{query}',
-      'kotobank': 'https://kotobank.jp/search?q={query}',
-      'shirabe': 'shirabelookup://search?w={query}',
-    }
-
-    cachedConfig = { settings, dictOptions }
-    return cachedConfig
-  }
 
   function persistFonts() {
     if (document.getElementById('jlpt-persistent-fonts')) return
@@ -229,7 +158,7 @@
       audioError: { 'zh-Hans': '无法播放，请检查音频或网络。', 'zh-Hant': '無法播放，請檢查音訊或網路。' },
       blankLabel: { 'zh-Hans': '填空', 'zh-Hant': '填空' },
     }
-    const lang = CONFIG().settings.lang
+    const lang = readStyleConfig().settings.lang
     return translations[key]?.[lang] || ''
   }
 
@@ -350,7 +279,9 @@
 
   function getPlatform() {
     if (isAnkiWeb()) return 'ankiweb'
-    return ['ios', 'android', 'mac', 'win'].find(p => document.documentElement.className.includes(p)) || 'other'
+    const cls = document.documentElement.className
+    if (/\b(ios|iphone|ipad)\b/.test(cls)) return 'ios'
+    return ['android', 'mac', 'win'].find(p => cls.includes(p)) || 'other'
   }
 
   function getDevice() {
@@ -380,9 +311,12 @@
     if (!searchBtn) return
     const applyHref = () => {
       const cleaned = cleanWord()
-      const { settings, dictOptions } = CONFIG()
+      const { settings, dictOptions } = readStyleConfig()
       const dict = settings.dict[getPlatform()]
-      const scheme = dictOptions[dict] || (dict?.includes('{query}') ? dict : '')
+      const key = (dict || '').toLowerCase()
+      const scheme = Object.prototype.hasOwnProperty.call(dictOptions, key)
+        ? dictOptions[key]
+        : (dict?.includes('{query}') ? dict : '')
       if (!scheme) {
         searchBtn.title = getTranslation('dictionaryTip')
         searchBtn.target = '_blank'
@@ -405,7 +339,7 @@
   }
 
   function forcePlayback() {
-    if (CONFIG().settings.playback !== 'force') return
+    if (readStyleConfig().settings.playback !== 'force') return
     const el = document.querySelector('.CardSide .VocabAudio .replay-button:not(.tts)')
     if (!el || el.dataset.autoplay) return
     el.dataset.autoplay = 'active'
@@ -440,7 +374,7 @@
       span.setAttribute('aria-label', getTranslation('blankLabel'))
       return span
     }
-    const showRelations = CONFIG().settings.frontExamples === 'all'
+    const showRelations = readStyleConfig().settings.frontExamples === 'all'
     const word = cleanWord()
     const answers = [...new Set([word, wordReading()].filter(Boolean))].sort((a, b) => b.length - a.length)
     const mask = (text, answer) => text.split(answer).flatMap((part, i) => i ? [blank(), part] : [part])
@@ -477,7 +411,7 @@
   }
 
   function hideFurigana() {
-    if (CONFIG().settings.display === 'kanji') {
+    if (readStyleConfig().settings.display === 'kanji') {
       document.querySelectorAll('.VocabKanji rt').forEach(rt => {
         rt.style.display = isBackSide() ? '' : 'none'
       })
@@ -485,7 +419,7 @@
   }
 
   function hideKanji() {
-    if (CONFIG().settings.display === 'kana') {
+    if (readStyleConfig().settings.display === 'kana') {
       if (isBackSide()) {
         updateText('.VocabKanji span[lang="ja"]', getFieldHTML('VocabKanjiFuri'))
         return
@@ -497,7 +431,7 @@
   }
 
   function renderFrontPitch() {
-    if (!CONFIG().settings.frontPitch || document.querySelector('#FrontSide.reverse')) return
+    if (!readStyleConfig().settings.frontPitch || document.querySelector('#FrontSide.reverse')) return
     const pitch = getFieldText('VocabPitch').trim()
     const kanjiEl = document.querySelector('#FrontSide .VocabKanji')
     if (!pitch || !kanjiEl) return
@@ -597,7 +531,7 @@
     const shouldShowUpdate = !current || (cachedLatest && current < cachedLatest)
     renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
 
-    const lang = CONFIG().settings.lang
+    const lang = readStyleConfig().settings.lang
     document.documentElement.lang = lang
 
     document.querySelectorAll('.CalloutLabel').forEach(el => {
@@ -673,7 +607,7 @@
     }
 
     if (isFront) {
-      const mode = CONFIG().settings.frontExamples
+      const mode = readStyleConfig().settings.frontExamples
       if (mode === 'none') {
         wrapper.style.display = 'none'
         wrapper.dataset.organized = '1'
@@ -797,7 +731,7 @@
   }
 
   function setupAudio() {
-    const { enable, hotkey, domain, params } = CONFIG().settings.tts
+    const { enable, hotkey, domain, params } = readStyleConfig().settings.tts
     const back = document.getElementById('BackSide')
     const host = back || document.getElementById('FrontSide')
     if (!host) return
@@ -944,7 +878,7 @@
   }
 
   function autoCopyWord() {
-    if (!CONFIG().settings.autoCopy[getDevice()]) return
+    if (!readStyleConfig().settings.autoCopy[getDevice()]) return
     const back = document.getElementById('BackSide')
     setTimeout(async () => {
       if (!back?.isConnected) return
@@ -954,6 +888,79 @@
         console.error(err)
       }
     }, 0)
+  }
+
+  function readStyleConfig() {
+    if (cachedConfig) return cachedConfig
+    const target = document.querySelector('.CardSide') || document.querySelector('.card') || document.getElementById('qa') || document.documentElement
+    const style = target ? getComputedStyle(target) : null
+    const raw = name => (style ? style.getPropertyValue(name) : '').trim().replace(/^['"‘’“”]|['"‘’“”]$/g, '').trim()
+    const str = (name, fallback) => raw(name) || fallback
+    const bool = (name, fallback) => {
+      const v = raw(name).toLowerCase()
+      return v === 'true' ? true : v === 'false' ? false : fallback
+    }
+    const num = (name, fallback) => {
+      const v = raw(name)
+      const n = v === '' ? NaN : Number(v)
+      return Number.isFinite(n) ? n : fallback
+    }
+    const list = (name, fallback) => {
+      const items = raw(name).split(',').map(s => s.trim()).filter(Boolean)
+      return items.length ? items : fallback
+    }
+
+    const settings = {
+      lang: str('--cfg-lang', 'zh-Hans'),
+      dict: Object.fromEntries(
+        ['ios', 'android', 'mac', 'win', 'ankiweb', 'other']
+          .map(p => [p, str(`--cfg-dict-${p}`, p === 'mac' ? 'dict' : 'mazii')])
+      ),
+      display: str('--cfg-display', 'default'),
+      frontPitch: bool('--cfg-front-pitch', false),
+      frontExamples: str('--cfg-front-examples', 'examples'),
+      backRuby: bool('--cfg-back-ruby', true),
+      playback: str('--cfg-playback', 'force'),
+      autoCopy: {
+        ipad: bool('--cfg-autocopy-ipad', true),
+        iphone: bool('--cfg-autocopy-iphone', false),
+        ankiweb: bool('--cfg-autocopy-ankiweb', false),
+      },
+      tts: {
+        enable: str('--cfg-tts-enable', 'never'),
+        hotkey: str('--cfg-tts-hotkey', 'G'),
+        domain: list('--cfg-tts-domain', ['https://ms-ra-forwarder-for-ifreetime-five-steel.vercel.app/']),
+        params: {
+          voiceName: str('--cfg-tts-voice', 'ja-JP-KeitaNeural,ja-JP-NanamiNeural'),
+          speed: num('--cfg-tts-speed', -4),
+        }
+      }
+    }
+
+    const dictOptions = {
+      'moji': 'mojisho://?search={query}',
+      'mojidict': 'https://www.mojidict.com/searchText/{query}',
+      'dict': 'dict://{query}',
+      'eudic': 'eudic://dict/{query}',
+      'goldendict': 'goldendict://{query}',
+      'dicttango': 'dttp://app.dicttango/WordLookup?word={query}',
+      'monokakido': 'mkdictionaries:///?text={query}',
+      'google': 'https://www.google.com/search?q={query}',
+      'weblio': 'https://www.weblio.jp/content/{query}',
+      'webliocjjc': 'https://cjjc.weblio.jp/content/{query}',
+      'takoboto': 'https://takoboto.jp/?q={query}',
+      'mazii': settings.lang === 'zh-Hant'
+        ? 'https://mazii.net/zh-TW/search/word/jatw/{query}'
+        : 'https://mazii.net/zh-CN/search/word/jacn/{query}',
+      'maziicn': 'https://mazii.net/zh-CN/search/word/jacn/{query}',
+      'maziitw': 'https://mazii.net/zh-TW/search/word/jatw/{query}',
+      'jisho': 'https://jisho.org/search/{query}',
+      'kotobank': 'https://kotobank.jp/search?q={query}',
+      'shirabe': 'shirabelookup://search?w={query}',
+    }
+
+    cachedConfig = { settings, dictOptions }
+    return cachedConfig
   }
 
   function setupCard() {
@@ -978,7 +985,7 @@
       markWords()
       if (back) {
         hideDuplicateVocabPlus()
-        document.getElementById('BackSide')?.classList.toggle('hide-sent-ruby', CONFIG().settings.backRuby === false)
+        document.getElementById('BackSide')?.classList.toggle('hide-sent-ruby', readStyleConfig().settings.backRuby === false)
         organizeSections('#BackSide .BackSections', false)
         highlightWords()
         showHint()
@@ -1015,8 +1022,8 @@
       return
     }
     autoCopyWord()
-    if (CONFIG().settings.playback !== 'force') return
-    const isIOS = getPlatform() === 'ios' || getDevice() === 'iphone' || getDevice() === 'ipad'
+    if (readStyleConfig().settings.playback !== 'force') return
+    const isIOS = getPlatform() === 'ios'
     const schedulePlayback = () => {
       if (!isIOS) {
         if (back.isConnected) forcePlayback()
