@@ -101,6 +101,7 @@
 </main>
 
 <script>
+(() => {
   /* =====================================================================
    * ⚠️ 请勿在此处修改卡片设置！
    * v4 起所有选项（简繁、词典、显示、音频、TTS）均已移至「样式（CSS）」顶部，
@@ -1043,10 +1044,10 @@
       schedulePlayback()
     }
   }
-</script>
 
-<script>
+  window.jlptV4StartCard = startCard
   if (!document.getElementById('jlpt-back') && !isBackSide()) startCard()
+})()
 </script>
 
 {{/Alt1}}
