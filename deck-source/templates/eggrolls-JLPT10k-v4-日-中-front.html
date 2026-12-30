@@ -181,22 +181,32 @@
   }
 
   function getCurrentVersion(tags = getFieldText('Tags')) {
+    let latest = ''
     for (const part of tags.split(/\s+|::/)) {
       const version = parseVersion(part)
-      if (version) return version
+      if (version && version > latest) latest = version
     }
-    return ''
+    return latest
   }
 
   function loadVersionState() {
-    if (window.jlptVersionCheck) return window.jlptVersionCheck
-    let saved = { latest: '', nextCheck: 0 }
+    if (window.jlptVersionCheck) {
+      if (typeof window.jlptVersionCheck.localLatest !== 'string') {
+        window.jlptVersionCheck.localLatest = ''
+      }
+      return window.jlptVersionCheck
+    }
+    let saved = { latest: '', localLatest: '', nextCheck: 0 }
     try {
       const raw = localStorage.getItem('jlptVersionCheck')
       if (raw) {
         const parsed = JSON.parse(raw)
-        if (parsed && typeof parsed.nextCheck === 'number') {
-          saved = { latest: parsed.latest || '', nextCheck: parsed.nextCheck }
+        if (parsed && typeof parsed === 'object') {
+          saved = {
+            latest: parseVersion(String(parsed.latest || '')),
+            localLatest: parseVersion(String(parsed.localLatest || '')),
+            nextCheck: typeof parsed.nextCheck === 'number' ? parsed.nextCheck : 0,
+          }
         }
       }
     } catch (e) {}
@@ -208,9 +218,24 @@
     try {
       localStorage.setItem('jlptVersionCheck', JSON.stringify({
         latest: state.latest || '',
+        localLatest: state.localLatest || '',
         nextCheck: state.nextCheck || 0,
       }))
     } catch (e) {}
+  }
+
+  function syncLocalVersion(state, current) {
+    if (current && current > state.localLatest) {
+      state.localLatest = current
+      saveVersionState(state)
+    }
+    return state.localLatest || current
+  }
+
+  function shouldShowUpdateBadge(current, state) {
+    const installed = syncLocalVersion(state, current)
+    const { latest } = state
+    return !installed || (!!latest && installed < latest)
   }
 
   async function fetchLatestVersion(state) {
@@ -254,7 +279,8 @@
     const current = getCurrentVersion()
     const el = document.querySelector('.Feedback')
     const state = loadVersionState()
-    if (!state.pending && (force || (current && Date.now() >= state.nextCheck))) {
+    const installed = syncLocalVersion(state, current)
+    if (!state.pending && (force || (installed && Date.now() >= state.nextCheck))) {
       state.pending = fetchLatestVersion(state).finally(() => { delete state.pending })
     }
     if (!state.pending) return { current, latest: state.latest }
@@ -262,8 +288,7 @@
     const { latest } = state
     if (!el?.isConnected) return { current, latest }
 
-    const shouldShowUpdate = !current || (latest && current < latest)
-    renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
+    renderFeedbackLabel(current, shouldShowUpdateBadge(current, state), getTags().isDeleted)
     return { current, latest }
   }
 
@@ -528,9 +553,8 @@
   function setLang() {
     renderTags()
     const current = getCurrentVersion()
-    const cachedLatest = loadVersionState().latest
-    const shouldShowUpdate = !current || (cachedLatest && current < cachedLatest)
-    renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
+    const state = loadVersionState()
+    renderFeedbackLabel(current, shouldShowUpdateBadge(current, state), getTags().isDeleted)
 
     const lang = readStyleConfig().settings.lang
     document.documentElement.lang = lang
