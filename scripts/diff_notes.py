@@ -61,7 +61,7 @@ LEGACY_FIELD_COUNT = len(FIELD_NAMES) + 1
 DECK_FIRST_FIELD_COUNT = len(FIELD_NAMES) - 1
 KEY_FIELD = "NoteID"
 DECK_VERSION_RE = re.compile(r"^eggrolls-JLPT10k-v\d+(?:\.\d+)*(?=::|$)")
-VERSION_TAG_RE = re.compile(r"(?:^|::)v(\d{2}\.\d{2}\.\d{2}(?:_\d+)?)$")
+VERSION_TAG_RE = re.compile(r"(?:^|::)(v\d{2}\.\d{2}\.\d{2}(?:_\d+)?)$")
 MARKDOWN_INLINE_RE = re.compile(r"([\\`*_\[\]~#])")
 
 FIELD_LABELS = {

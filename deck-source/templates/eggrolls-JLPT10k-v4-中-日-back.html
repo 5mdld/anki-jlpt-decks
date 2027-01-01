@@ -1,6 +1,23 @@
 <!-- Card2 [中-日] 背面 -->
 
-<div id="jlpt-back" hidden></div>
+<div id="jlpt-back" hidden>
+  {{#SentKanji1}}
+  {{#SentDefTC1}}<div data-f="SentDefTC1">{{SentDefTC1}}</div>{{/SentDefTC1}}
+  <div data-f="SentKanjiText1">{{text:kanji:SentKanji1}}</div>
+  {{/SentKanji1}}
+  {{#SentKanji2}}
+  {{#SentDefTC2}}<div data-f="SentDefTC2">{{SentDefTC2}}</div>{{/SentDefTC2}}
+  <div data-f="SentKanjiText2">{{text:kanji:SentKanji2}}</div>
+  {{/SentKanji2}}
+  {{#SentKanji3}}
+  {{#SentDefTC3}}<div data-f="SentDefTC3">{{SentDefTC3}}</div>{{/SentDefTC3}}
+  <div data-f="SentKanjiText3">{{text:kanji:SentKanji3}}</div>
+  {{/SentKanji3}}
+  {{#SentKanji4}}
+  {{#SentDefTC4}}<div data-f="SentDefTC4">{{SentDefTC4}}</div>{{/SentDefTC4}}
+  <div data-f="SentKanjiText4">{{text:kanji:SentKanji4}}</div>
+  {{/SentKanji4}}
+</div>
 
 {{FrontSide}}
 
@@ -102,5 +119,5 @@
 </main>
 
 <script>
-  window.jlptV4StartCard()
+  window.jlptV4StartCard?.()
 </script>

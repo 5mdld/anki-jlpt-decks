@@ -1,4 +1,5 @@
 @charset "UTF-8";
+:root { --deck-month: 'v27.01'; }
 
 /* === 卡片设置（按需修改，修改后「日-中」与「中-日」同步生效） === */
 :root {
@@ -84,7 +85,6 @@
   font-style: normal;
 }
 
-.\!hidden,
 [hidden] {
   display: none !important;
 }
@@ -97,7 +97,6 @@
   border-style: solid;
 }
 
-:host,
 html {
   font-synthesis: none;
   line-height: 1.5;
@@ -147,15 +146,17 @@ ul {
   padding: 0;
 }
 
-sub {
+sub,
+sup {
   font-size: 0.72em;
   line-height: 0;
+}
+
+sub {
   vertical-align: sub;
 }
 
 sup {
-  font-size: 0.72em;
-  line-height: 0;
   vertical-align: super;
 }
 
@@ -231,9 +232,6 @@ body,
   }
 }
 
-:root.night-mode,
-:root.night_mode,
-:root.nightMode,
 [data-bs-theme='dark'],
 .night-mode,
 .night_mode,
@@ -302,25 +300,25 @@ body,
   padding: 4px 0 16px;
 }
 
-.card u,
-.card i,
-.card em,
-.card b,
-.card strong {
+.CardSide u,
+.CardSide i,
+.CardSide em,
+.CardSide b,
+.CardSide strong {
   font-style: normal;
   font-weight: inherit;
   text-decoration: none;
 }
 
-.card ruby rt,
-.card .TopBar,
-.card .Search,
-.card .Feedback,
-.card .VocabPitch,
-.card .VocabPoS,
-.card .SectionTitle,
-.card .CalloutLabel,
-.card .replay-button {
+.CardSide ruby rt,
+.CardSide .TopBar,
+.CardSide .Search,
+.CardSide .Feedback,
+.CardSide .VocabPitch,
+.CardSide .VocabPoS,
+.CardSide .SectionTitle,
+.CardSide .CalloutLabel,
+.CardSide .replay-button {
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
@@ -485,19 +483,18 @@ a.Feedback {
 }
 
 @media (hover: hover) {
-  a.Feedback:not([aria-disabled='true']):hover {
+  a.Feedback[href]:not(.is-update):hover {
     color: var(--label-secondary);
     background: var(--fill-neutral);
   }
 }
 
-a.Feedback:not([aria-disabled='true']):active {
+a.Feedback[href]:active {
   transform: scale(0.95);
 }
 
-a.Feedback[aria-disabled='true'] {
+a.Feedback:not([href]) {
   cursor: default;
-  opacity: 0.72;
 }
 
 a.Feedback.is-update {
@@ -525,6 +522,7 @@ a.Feedback.is-update {
 }
 
 #FrontSide.is-back-active .HeroCard {
+  padding-bottom: 2px;
   border-bottom-width: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
@@ -532,18 +530,11 @@ a.Feedback.is-update {
 }
 
 #qa:has(#BackSide) #FrontSide .HeroCard {
+  padding-bottom: 2px;
   border-bottom-width: 0;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
   box-shadow: none;
-}
-
-#FrontSide:not(.reverse).is-back-active .HeroCard {
-  padding-bottom: 2px;
-}
-
-#qa:has(#BackSide) #FrontSide:not(.reverse) .HeroCard {
-  padding-bottom: 2px;
 }
 
 #FrontSide.reverse.is-back-active .HeroCard {
@@ -591,6 +582,10 @@ a.Feedback.is-update {
   color: var(--label-secondary);
 }
 
+#FrontSide.hide-front-ruby:not(.is-back-active) .VocabKanji rt {
+  display: none;
+}
+
 .BackAudioSource {
   display: flex;
   justify-content: flex-end;
@@ -598,10 +593,6 @@ a.Feedback.is-update {
   background-color: var(--bg-surface);
   border-left: var(--card-border-width) solid var(--card-border);
   border-right: var(--card-border-width) solid var(--card-border);
-}
-
-.BackAudioSource:empty {
-  display: none;
 }
 
 .VocabAudio {
@@ -632,6 +623,7 @@ a.Feedback.is-update {
 .SentAudio audio,
 .SentAudio:empty,
 .SentDef:empty,
+.VocabPoS:empty,
 .VocabPitch:empty,
 .VocabFurigana:empty {
   display: none !important;
@@ -677,7 +669,7 @@ a.Feedback.is-update {
   overflow-wrap: anywhere;
 }
 
-.VocabKanji:has(.VocabPitch) > span:first-child {
+.VocabKanji.has-pitch > span:first-child {
   margin-right: 0.24em;
 }
 
@@ -816,11 +808,6 @@ a.Feedback.is-update {
   margin-top: var(--section-gap);
 }
 
-.FrontSections:empty,
-.BackSections:empty {
-  display: none;
-}
-
 .SectionBlock {
   display: flex;
   flex-direction: column;
@@ -909,7 +896,8 @@ a.Feedback.is-update {
   line-height: 1.44;
 }
 
-.SentKanji {
+.SentKanji,
+.SentFurigana {
   display: inline;
   font-size: 1em;
   color: var(--label-primary);
@@ -923,15 +911,6 @@ a.Feedback.is-update {
   background-color: inherit !important;
   font-weight: inherit !important;
   font-style: inherit !important;
-}
-
-.SentFurigana {
-  display: inline;
-  font-size: 1em;
-  color: var(--label-primary);
-  overflow-wrap: anywhere;
-  word-break: normal;
-  line-break: strict;
 }
 
 .SentFurigana rt {
@@ -950,8 +929,8 @@ a.Feedback.is-update {
   text-underline-offset: 0.18em;
 }
 
-.SentFurigana b rt,
-.SentFurigana strong rt {
+.CardSide .SentFurigana b rt,
+.CardSide .SentFurigana strong rt {
   color: var(--tint-orange);
 }
 
@@ -966,19 +945,13 @@ a.Feedback.is-update {
   text-underline-offset: 0.22em;
 }
 
-.SentFurigana .synonym {
+[data-section='synonyms'] .SentFurigana,
+[data-section='synonyms'] .SentFurigana rt {
   color: var(--tint-green);
 }
 
-.SentFurigana .synonym rt {
-  color: var(--tint-green);
-}
-
-.SentFurigana .antonym {
-  color: var(--tint-indigo);
-}
-
-.SentFurigana .antonym rt {
+[data-section='antonyms'] .SentFurigana,
+[data-section='antonyms'] .SentFurigana rt {
   color: var(--tint-indigo);
 }
 
@@ -1101,8 +1074,6 @@ a.Feedback.is-update {
 }
 
 .CardSide a.Search svg {
-  width: 20px !important;
-  height: 20px !important;
   width: min(0.98em, 50%) !important;
   height: min(0.98em, 50%) !important;
 }
@@ -1173,12 +1144,12 @@ a.Feedback.is-update {
   line-height: 1.4;
 }
 
-.card a.hint {
+.CardSide a.hint {
   cursor: pointer;
   color: var(--tint-blue);
 }
 
-.card a.hint[style*='display: none'] + div.hint {
+.CardSide a.hint[style*='display: none'] + div.hint {
   display: inline !important;
 }
 

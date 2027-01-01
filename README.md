@@ -178,7 +178,7 @@ Anki 卡片支持浅色和深色模式，字号与间距会随卡片宽度调整
 deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 ```
 
-**请先核对搜索结果，再决定是否删除。** 如需保留旧卡片，可添加 `del` 标签隐藏该卡片的「可更新」提示（不影响模板检查新版本）。
+**请先核对搜索结果，再决定是否删除。** 如需保留旧卡片，可删除其版本标签，或添加 `del` 标签（卡片左上角会显示红色标记），以隐藏该卡片的「可更新」和「反馈」按钮（不影响其他卡片检查新版本）。
 
 ### 从 v3.5 升级到 v4
 
@@ -317,7 +317,8 @@ deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 
 <details>
 <summary>iOS / AnkiMobile 缩放卡片后，词头或假名异常放大怎么办？</summary>
-<p>在部分 iOS 版本（如 iOS 27.3.x）上调整 AnkiMobile 的卡片缩放后，日语词头或例句假名可能会异常放大。请等待系统更新修复。</p>
+<p>这是部分 iOS 版本（如 iOS 27.3 / 27.3.1）的 WebKit 系统问题（上游已在 <a href="https://webkit.org/blog/18658/release-notes-for-safari-technology-preview-258/">Safari Technology Preview 258</a> 中修复）：调整 AnkiMobile 的字体缩放后，日语词头、例句高亮或假名可能会异常放大或缩小。</p>
+<p>临时规避：在复习页右下角齿轮菜单中，将「Aa」字体缩放恢复为默认的 <code>x1.0</code> 即可恢复正常，后续等待苹果系统更新修复。</p>
 </details>
 
 <details>
@@ -330,6 +331,7 @@ deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 <ul>
 <li>默认只显示普通例句。有些词条只有关联词或反义词，因此正面没有例句区。</li>
 <li>「中-日」正面会隐藏无法可靠挖空的例句，以免泄露答案。翻面后仍可查看完整例句。</li>
+<li>自行添加或修改例句时，请在 <code>SentFurigana</code> 字段中加粗目标词（<code>&lt;b&gt;...&lt;/b&gt;</code>），以确保背面高亮与「中-日」填空正常生成。</li>
 <li>若要同时显示关联词和反义词，请在<a href="#卡片显示设置">卡片显示设置</a>中将 <code>--cfg-front-examples</code> 设为 <code>'all'</code>。</li>
 </ul>
 </details>
@@ -362,8 +364,8 @@ deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 ### 查词、剪贴板与联网
 
 <details>
-<summary>为什么「中-日」正面不能点反馈？</summary>
-<p>「中-日」正面禁用了包含日语答案的反馈链接，以免泄露答案，翻面后即可正常使用。</p>
+<summary>为什么右上角只显示版本号，没有「反馈」按钮？</summary>
+<p>只有联网确认属于最新正式版的官方卡片才会显示「反馈」按钮。旧版牌组会显示「可更新」；升级后残留的旧词条、带有 <code>del</code> 标签、缺少 <code>NoteID</code>、版本号高于最新正式版，或尚未联网获取到最新版本信息时，右上角仅显示纯版本号；无版本标签的卡片会隐藏该区域。</p>
 </details>
 
 <details>
@@ -382,12 +384,12 @@ deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 
 <details>
 <summary>卡片为什么会连接 GitHub？</summary>
-<p>模板通常每 24 小时查询一次 GitHub Releases 的最新版本号，用于显示「可更新」提示。版本检查不上传学习记录，离线时仍可复习。</p>
+<p>模板通常每 24 小时查询一次 GitHub Releases 的最新版本号，用于判断卡片是否为最新版，以显示「反馈」按钮或「可更新」提示。版本检查不上传学习记录，离线时仍可复习。</p>
 </details>
 
 ## 高级选项
 
-除特别说明外，以下选项都在卡片模板的 **「样式（CSS）」顶部 `.card { ... }` 区块**中修改。两个方向共用这份配置，修改后可通过 AnkiWeb 同步。
+除特别说明外，以下选项都在卡片模板的 **「样式（CSS）」顶部 `:root { ... }` 区块**中修改。两个方向共用这份配置，修改后可通过 AnkiWeb 同步。
 
 | 平台 | 操作路径 | 视频教程 |
 | --- | --- | --- |
@@ -399,7 +401,7 @@ deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 
 ### 卡片显示设置
 
-在 `.card` 中找到对应参数，直接修改冒号后的值，保留行末分号。
+在 `:root` 中找到对应参数，直接修改冒号后的值，保留行末分号。
 
 | 功能 | CSS 参数 | 默认值 | 其他选项 |
 | --- | --- | --- | --- |
@@ -564,12 +566,16 @@ deck:eggrolls-JLPT10k-* -tag:eggrolls-JLPT10k-*::v26.12.22
 
 ## License
 
-本牌组由 **egg rolls** 制作，内容来源于公开互联网资源及个人创作，遵循 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans) 协议。
+本项目按内容分别授权，详见 [LICENSE](./LICENSE)。打包后的牌组（.apkg）也沿用以下授权范围。
 
-您可以自由使用、修改和分享本牌组，但需遵守以下条件：
+- **原创代码**采用 [MIT 许可证](./LICENSE-MIT)，包括 `scripts/` 中的 Python 脚本、`deck-source/templates/` 中的 HTML、CSS 和 JavaScript 代码，以及 `.github/workflows/` 中的工作流代码。允许商业使用，复制或分发代码的全部或实质性部分时须保留版权及许可声明。
+- **原创牌组内容和 README** 采用 [CC BY-NC 4.0](./LICENSE-CONTENT)，包括原创词条数据、释义、例句和媒体素材。代码的 MIT 许可不涵盖这些内容。
+- **第三方素材**（包括第三方音频）遵循各自的授权条款。
 
-1. 署名：必须清晰注明原作者 **egg rolls**，提供本牌组发布链接 `https://github.com/5mdld/anki-jlpt-decks`，并说明是否修改过内容。
-2. 非商业性使用：不得将本牌组用于商业目的，包括但不限于直接售卖牌组、将内容整合进付费产品或服务、用于商业广告或市场推广。
+分享或改编上述 CC BY-NC 4.0 内容时，请遵守[许可条款](https://creativecommons.org/licenses/by-nc/4.0/deed.zh-hans)：
+
+1. 署名：注明作者 **egg rolls**，附上[项目链接](https://github.com/5mdld/anki-jlpt-decks)和许可链接，并标明所做的修改。
+2. 非商业性使用：未经另行授权，不得将这些内容用于商业目的，例如直接售卖牌组。
 3. 无附加限制：不得添加额外法律条款或技术措施，限制他人行使本许可协议允许的权利。
 
 本牌组内嵌的子集化字体 [Klee One](https://github.com/fontworks-fonts/Klee)（Fontworks）与 [思源宋体（Source Han Serif）](https://github.com/adobe-fonts/source-han-serif)（Adobe / Google）均遵循 [SIL Open Font License 1.1](./OFL.txt) 开源协议。

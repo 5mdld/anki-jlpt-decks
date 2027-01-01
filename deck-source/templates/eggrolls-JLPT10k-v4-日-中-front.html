@@ -3,34 +3,22 @@
 {{^Alt1}}
 
 <main id="FrontSide" class="CardSide">
-  <div id="jlpt-data" class="!hidden" aria-hidden="true">
+  <div id="jlpt-data" hidden>
     <div data-f="Tags">{{Tags}}</div>
     <div data-f="NoteID">{{text:NoteID}}</div>
-    <div data-f="VocabKanjiRaw">{{VocabKanji}}</div>
     <div data-f="VocabKanjiText">{{text:kanji:VocabKanji}}</div>
-    <div data-f="VocabKanjiFuri">{{furigana:VocabKanji}}</div>
-    <div data-f="VocabKanjiKanji">{{kanji:VocabKanji}}</div>
     <div data-f="VocabFurigana">{{VocabFurigana}}</div>
-    <div data-f="VocabPitch">{{VocabPitch}}</div>
-    <div data-f="VocabDefTC">{{VocabDefTC}}</div>
-    <div data-f="SentType1">{{SentType1}}</div>
-    <div data-f="SentType2">{{SentType2}}</div>
-    <div data-f="SentType3">{{SentType3}}</div>
-    <div data-f="SentType4">{{SentType4}}</div>
-    <div data-f="SentDefTC1">{{SentDefTC1}}</div>
-    <div data-f="SentDefTC2">{{SentDefTC2}}</div>
-    <div data-f="SentDefTC3">{{SentDefTC3}}</div>
-    <div data-f="SentDefTC4">{{SentDefTC4}}</div>
-    <div data-f="SentKanjiText1">{{text:kanji:SentKanji1}}</div>
-    <div data-f="SentKanjiText2">{{text:kanji:SentKanji2}}</div>
-    <div data-f="SentKanjiText3">{{text:kanji:SentKanji3}}</div>
-    <div data-f="SentKanjiText4">{{text:kanji:SentKanji4}}</div>
+    {{#VocabPitch}}<div data-f="VocabPitch">{{VocabPitch}}</div>{{/VocabPitch}}
+    {{#SentType1}}<div data-f="SentType1">{{SentType1}}</div>{{/SentType1}}
+    {{#SentType2}}<div data-f="SentType2">{{SentType2}}</div>{{/SentType2}}
+    {{#SentType3}}<div data-f="SentType3">{{SentType3}}</div>{{/SentType3}}
+    {{#SentType4}}<div data-f="SentType4">{{SentType4}}</div>{{/SentType4}}
   </div>
 
   <header class="TopBar">
     <div class="TagList Level"></div>
     <div class="TopActions">
-      <a target="_blank" class="Feedback"></a>
+      <a target="_blank" class="Feedback" hidden></a>
     </div>
   </header>
 
@@ -108,7 +96,54 @@
    * 脚本中的默认值仅在对应的 CSS 配置缺失或无法解析时使用。
    * ===================================================================== */
 
+  const TRANSLATIONS = {
+    feedback: { 'zh-Hans': '反馈', 'zh-Hant': '反饋' },
+    update: { 'zh-Hans': '可更新', 'zh-Hant': '可更新' },
+    search: { 'zh-Hans': '查词', 'zh-Hant': '查詞' },
+    dictionaryTip: { 'zh-Hans': '未配置适用于此平台的词典', 'zh-Hant': '未配置適用於此平台的詞典' },
+    cardFeedback: { 'zh-Hans': '卡片反馈', 'zh-Hant': '卡片反饋' },
+    cardInfo: { 'zh-Hans': '卡片信息', 'zh-Hant': '卡片資訊' },
+    cardVersion: { 'zh-Hans': '卡片版本', 'zh-Hant': '卡片版本' },
+    feedbackContent: { 'zh-Hans': '反馈内容', 'zh-Hant': '反饋內容' },
+    secFrontExamples: { 'zh-Hans': '例句语境', 'zh-Hant': '例句語境' },
+    secFrontCloze: { 'zh-Hans': '例句填空', 'zh-Hant': '例句填空' },
+    secExamples: { 'zh-Hans': '例句', 'zh-Hant': '例句' },
+    secRelated: { 'zh-Hans': '关联词', 'zh-Hant': '關聯詞' },
+    secOpposite: { 'zh-Hans': '反义词', 'zh-Hant': '反義詞' },
+    supplement: { 'zh-Hans': '补充', 'zh-Hant': '補充' },
+    freqHigh: { 'zh-Hans': '高频', 'zh-Hant': '高頻' },
+    freqMid: { 'zh-Hans': '中频', 'zh-Hant': '中頻' },
+    freqLow: { 'zh-Hans': '低频', 'zh-Hant': '低頻' },
+    localAudio: { 'zh-Hans': '本地录音', 'zh-Hant': '本機錄音' },
+    synthAudio: { 'zh-Hans': '合成语音', 'zh-Hant': '合成語音' },
+    audioError: { 'zh-Hans': '无法播放，请检查音频或网络。', 'zh-Hant': '無法播放，請檢查音訊或網路。' },
+    blankLabel: { 'zh-Hans': '填空', 'zh-Hant': '填空' },
+  }
+
+  const DICT_TEMPLATES = {
+    moji: 'mojisho://?search={query}',
+    mojidict: 'https://www.mojidict.com/searchText/{query}',
+    dict: 'dict://{query}',
+    eudic: 'eudic://dict/{query}',
+    goldendict: 'goldendict://{query}',
+    dicttango: 'dttp://app.dicttango/WordLookup?word={query}',
+    monokakido: 'mkdictionaries:///?text={query}',
+    google: 'https://www.google.com/search?q={query}',
+    weblio: 'https://www.weblio.jp/content/{query}',
+    webliocjjc: 'https://cjjc.weblio.jp/content/{query}',
+    takoboto: 'https://takoboto.jp/?q={query}',
+    maziicn: 'https://mazii.net/zh-CN/search/word/jacn/{query}',
+    maziitw: 'https://mazii.net/zh-TW/search/word/jatw/{query}',
+    jisho: 'https://jisho.org/search/{query}',
+    kotobank: 'https://kotobank.jp/search?q={query}',
+    shirabe: 'shirabelookup://search?w={query}',
+  }
+
+  const SPEAKER_SVG = '<svg class="sf-symbol" viewBox="1 0 23 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>'
+  const WAVEFORM_SVG = '<svg class="sf-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"></path><path d="M8 7v10"></path><path d="M12 4v16"></path><path d="M16 7v10"></path><path d="M20 10v4"></path></svg>'
+
   let cachedConfig = null
+  let cachedTagInfo = null
 
   function persistFonts() {
     if (document.getElementById('jlpt-persistent-fonts')) return
@@ -127,93 +162,77 @@
     document.head.appendChild(style)
   }
 
+  function getFieldEl(name) {
+    return document.querySelector(`#jlpt-data [data-f="${name}"], #jlpt-back [data-f="${name}"]`)
+  }
+
   function getFieldText(name) {
-    return document.querySelector(`#jlpt-data [data-f="${name}"]`)?.textContent || ''
+    return getFieldEl(name)?.textContent || ''
   }
 
   function getFieldHTML(name) {
-    return document.querySelector(`#jlpt-data [data-f="${name}"]`)?.innerHTML || ''
+    return getFieldEl(name)?.innerHTML || ''
   }
 
   function getTranslation(key) {
-    const translations = {
-      feedback: { 'zh-Hans': '反馈', 'zh-Hant': '反饋' },
-      feedbackFlipHint: { 'zh-Hans': '翻面后可反馈此卡片', 'zh-Hant': '翻面後可反饋此卡片' },
-      update: { 'zh-Hans': '可更新', 'zh-Hant': '可更新' },
-      dictionaryTip: { 'zh-Hans': '未配置适用于此平台的词典', 'zh-Hant': '未配置適用於此平台的詞典' },
-      cardFeedback: { 'zh-Hans': '卡片反馈', 'zh-Hant': '卡片反饋' },
-      cardInfo: { 'zh-Hans': '卡片信息', 'zh-Hant': '卡片資訊' },
-      cardVersion: { 'zh-Hans': '卡片版本', 'zh-Hant': '卡片版本' },
-      feedbackContent: { 'zh-Hans': '反馈内容', 'zh-Hant': '反饋內容' },
-      secFrontExamples: { 'zh-Hans': '例句语境', 'zh-Hant': '例句語境' },
-      secFrontCloze: { 'zh-Hans': '例句填空', 'zh-Hant': '例句填空' },
-      secExamples: { 'zh-Hans': '例句', 'zh-Hant': '例句' },
-      secRelated: { 'zh-Hans': '关联词', 'zh-Hant': '關聯詞' },
-      secOpposite: { 'zh-Hans': '反义词', 'zh-Hant': '反義詞' },
-      supplement: { 'zh-Hans': '补充', 'zh-Hant': '補充' },
-      freqHigh: { 'zh-Hans': '高频', 'zh-Hant': '高頻' },
-      freqMid: { 'zh-Hans': '中频', 'zh-Hant': '中頻' },
-      freqLow: { 'zh-Hans': '低频', 'zh-Hant': '低頻' },
-      localAudio: { 'zh-Hans': '本地录音', 'zh-Hant': '本機錄音' },
-      synthAudio: { 'zh-Hans': '合成语音', 'zh-Hant': '合成語音' },
-      audioError: { 'zh-Hans': '无法播放，请检查音频或网络。', 'zh-Hant': '無法播放，請檢查音訊或網路。' },
-      blankLabel: { 'zh-Hans': '填空', 'zh-Hant': '填空' },
-    }
-    const lang = readStyleConfig().settings.lang
-    return translations[key]?.[lang] || ''
-  }
-
-  function getSpeakerSVG() {
-    return '<svg class="sf-symbol" viewBox="1 0 23 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>'
-  }
-
-  function getWaveformSVG() {
-    return '<svg class="sf-symbol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4"></path><path d="M8 7v10"></path><path d="M12 4v16"></path><path d="M16 7v10"></path><path d="M20 10v4"></path></svg>'
+    return TRANSLATIONS[key]?.[readStyleConfig().settings.lang] || ''
   }
 
   function getToday() {
     return new Date().toLocaleDateString('sv-SE')
   }
 
-  function parseVersion(tag) {
-    const date = tag.match(/^v?(\d{2}\.\d{2}\.\d{2})(?:_\S+)?$/)?.[1]
+  function parseVersion(tag, requirePrefix = false) {
+    const re = requirePrefix ? /^v(\d{2}\.\d{2}\.\d{2})(?:_\S+)?$/ : /^v?(\d{2}\.\d{2}\.\d{2})(?:_\S+)?$/
+    const date = tag.match(re)?.[1]
     return date ? `v${date}` : ''
   }
 
-  function getCurrentVersion(tags = getFieldText('Tags')) {
-    for (const part of tags.split(/\s+|::/)) {
-      const version = parseVersion(part)
-      if (version) return version
+  function getTagInfo() {
+    if (cachedTagInfo) return cachedTagInfo
+    const deleteSet = new Set(['del', 'delete', 'remove', 'outdated'])
+    const seen = new Set()
+    const normal = []
+    const deleted = []
+    let version = ''
+
+    for (const raw of getFieldText('Tags').split(/\s+/)) {
+      if (!raw) continue
+      for (const part of raw.split('::')) {
+        const v = parseVersion(part, true)
+        if (v && v > version) version = v
+      }
+      let leaf = raw.split('::').pop() || ''
+      if (!leaf || parseVersion(leaf, true) || /^eggrolls-jlpt/i.test(leaf)) continue
+      leaf = leaf.replace(/^\d+-/, '')
+      if (!leaf || leaf.startsWith('$') || leaf.startsWith('^') || leaf.toUpperCase() === 'JLPT') continue
+      if (seen.has(leaf)) continue
+      seen.add(leaf)
+      if (deleteSet.has(leaf.toLowerCase())) deleted.push(leaf)
+      else normal.push(leaf)
     }
-    return ''
+
+    const getPriority = s => (s.startsWith('N') ? 0 : /^[a-zA-Z]/.test(s) ? 1 : 2)
+    normal.sort((a, b) => getPriority(a) - getPriority(b) || a.localeCompare(b))
+
+    cachedTagInfo = { version, normal, deleted, isDeleted: deleted.length > 0 }
+    return cachedTagInfo
   }
 
-  function loadVersionState() {
+  function getVersionState() {
     if (window.jlptVersionCheck) return window.jlptVersionCheck
-    let saved = { latest: '', nextCheck: 0 }
+    let state = { latest: '', nextCheck: 0 }
     try {
-      const raw = localStorage.getItem('jlptVersionCheck')
-      if (raw) {
-        const parsed = JSON.parse(raw)
-        if (parsed && typeof parsed.nextCheck === 'number') {
-          saved = { latest: parsed.latest || '', nextCheck: parsed.nextCheck }
-        }
+      const saved = JSON.parse(localStorage.getItem('jlptVersionCheck') || 'null')
+      if (saved && typeof saved.nextCheck === 'number') {
+        state = { latest: typeof saved.latest === 'string' ? parseVersion(saved.latest) : '', nextCheck: saved.nextCheck }
       }
     } catch (e) {}
-    window.jlptVersionCheck = saved
-    return saved
-  }
-
-  function saveVersionState(state) {
-    try {
-      localStorage.setItem('jlptVersionCheck', JSON.stringify({
-        latest: state.latest || '',
-        nextCheck: state.nextCheck || 0,
-      }))
-    } catch (e) {}
+    return (window.jlptVersionCheck = state)
   }
 
   async function fetchLatestVersion(state) {
+    let ok = false
     try {
       const response = await fetch('https://api.github.com/repos/5mdld/anki-jlpt-decks/releases/latest')
       if (!response.ok) throw new Error(response.status)
@@ -221,61 +240,86 @@
       const version = parseVersion(tag_name)
       if (!version) throw new Error('Invalid release tag')
       state.latest = version
+      ok = true
     } catch (err) {
       console.error(err)
     }
-    state.nextCheck = Date.now() + 24 * 60 * 60_000
-    saveVersionState(state)
+    state.nextCheck = Date.now() + (ok ? 24 : 1) * 60 * 60_000
+    try {
+      localStorage.setItem('jlptVersionCheck', JSON.stringify({
+        latest: state.latest || '',
+        nextCheck: state.nextCheck,
+      }))
+    } catch (e) {}
   }
 
-  function renderFeedbackLabel(current, shouldShowUpdate, isDeleted) {
+  function getFeedbackLink(current) {
+    const vocab = getFieldText('VocabKanjiText').trim()
+    const noteId = getFieldText('NoteID').trim()
+    const query = new URLSearchParams({
+      title: `[${getTranslation('cardFeedback')}] ${getToday()} 「${vocab}」`,
+      body: `### ${getTranslation('cardInfo')}\n- ${getTranslation('cardVersion')}: ${current}\n- VocabKanji: ${vocab}\n- NoteID: ${noteId}\n\n### ${getTranslation('feedbackContent')}\n`,
+    })
+    return `https://github.com/5mdld/anki-jlpt-decks/issues/new?${query}`
+  }
+
+  function renderFeedback(el, current, latest, isDeleted) {
+    const { deckMonth } = readStyleConfig().settings
+    const curMonth = current.slice(0, 6)
+    const latMonth = latest.slice(0, 6)
+    const installedMonth = deckMonth > curMonth ? deckMonth : curMonth
+    const canAct = !isDeleted && !!current && !!latest
+    const mode = !current ? 'hide'
+      : canAct && installedMonth < latMonth ? 'update'
+      : canAct && curMonth === installedMonth && curMonth === latMonth && current <= latest && !!getFieldText('NoteID').trim() ? 'feedback'
+      : 'version'
+
+    el.hidden = mode === 'hide'
+    if (el.hidden) return
+
+    el.classList.toggle('is-update', mode === 'update')
+    el.removeAttribute('href')
+    el.removeAttribute('title')
+
+    if (mode === 'update') {
+      el.innerHTML = `<span class="UpdateDot"></span><span>${current} · ${getTranslation('update')}</span>`
+      el.title = `${current} → ${latest}`
+      el.href = 'https://github.com/5mdld/anki-jlpt-decks/releases/latest'
+    } else if (mode === 'feedback') {
+      el.textContent = `${current} · ${getTranslation('feedback')}`
+      el.href = getFeedbackLink(current)
+    } else {
+      el.textContent = current
+    }
+  }
+
+  async function syncVersionFeedback() {
     const el = document.querySelector('.Feedback')
     if (!el) return
-    const isUpdate = !isDeleted && !!shouldShowUpdate
-    el.classList.toggle('is-update', isUpdate)
-    el.removeAttribute('aria-disabled')
-    el.removeAttribute('title')
-    if (isUpdate) {
-      el.innerHTML = `<span class="UpdateDot"></span><span>${getTranslation('update')}</span>`
-      el.href = 'https://github.com/5mdld/anki-jlpt-decks/releases/latest'
-      return
-    }
-    el.textContent = current ? `${current} · ${getTranslation('feedback')}` : getTranslation('feedback')
-    if (document.querySelector('#FrontSide.reverse') && !isBackSide()) {
-      el.removeAttribute('href')
-      el.setAttribute('aria-disabled', 'true')
-      el.title = getTranslation('feedbackFlipHint')
-    } else {
-      el.href = getFeedbackLink()
-    }
-  }
+    const { version: current, isDeleted } = getTagInfo()
+    const state = getVersionState()
 
-  async function checkVersion(force = false) {
-    const current = getCurrentVersion()
-    const el = document.querySelector('.Feedback')
-    const state = loadVersionState()
-    if (!state.pending && (force || (current && Date.now() >= state.nextCheck))) {
+    renderFeedback(el, current, state.latest, isDeleted)
+    if (!current || isDeleted) return
+
+    const { deckMonth } = readStyleConfig().settings
+    const isStale = !!state.latest && (current > state.latest || deckMonth > state.latest.slice(0, 6))
+    const needFetch = Date.now() >= state.nextCheck || (isStale && !state.refreshed)
+    if (!state.pending && needFetch) {
+      if (isStale) state.refreshed = true
       state.pending = fetchLatestVersion(state).finally(() => { delete state.pending })
     }
-    if (!state.pending) return { current, latest: state.latest }
+    if (!state.pending) return
     await state.pending
-    const { latest } = state
-    if (!el?.isConnected) return { current, latest }
-
-    const shouldShowUpdate = !current || (latest && current < latest)
-    renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
-    return { current, latest }
+    if (el.isConnected) renderFeedback(el, current, state.latest, isDeleted)
   }
 
-  function getFeedbackLink(platform = 'github', VocabKanji = getFieldText('VocabKanjiText').trim(), NoteID = getFieldText('NoteID').trim()) {
-    const current = getCurrentVersion()
-    const urls = {
-      github: `https://github.com/5mdld/anki-jlpt-decks/issues/new?${Object.entries({
-        title: `[${getTranslation('cardFeedback')}] ${getToday()} 「${VocabKanji}」`,
-        body: `### ${getTranslation('cardInfo')}\n- ${getTranslation('cardVersion')}: ${current}\n- VocabKanji: ${VocabKanji}\n- NoteID: ${NoteID}\n\n### ${getTranslation('feedbackContent')}\n`
-      }).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')}`,
-    }
-    return urls[platform] || urls.github
+  function isAnkiWeb() {
+    return !!document.getElementById('quiz')
+  }
+
+  function isBackSide() {
+    return !!document.getElementById('BackSide')
   }
 
   function getPlatform() {
@@ -290,16 +334,10 @@
     return ['iphone', 'ipad'].find(p => document.documentElement.className.includes(p)) || 'other'
   }
 
-  function isAnkiWeb() {
-    return !!document.getElementById('quiz')
-  }
-
-  function isBackSide() {
-    return !!document.getElementById('BackSide')
-  }
-
-  function cleanWord(word = getFieldText('VocabKanjiText')) {
-    return word.replace(/\[[^\]]*\]|\([^)]*\)|[0-9!@#$%^&*()_+\-='":\\|,.<>/?~～〜\s]+/g, '')
+  function cleanWord() {
+    return getFieldText('VocabKanjiText')
+      .replace(/\[[^\]]*\]|\([^)]*\)|（[^）]*）|【[^】]*】|〔[^〕]*〕/g, '')
+      .replace(/[~～〜…‥*＊※☆★!！?？⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉⓪①-⑳\s]+/g, '')
   }
 
   function wordReading() {
@@ -310,33 +348,27 @@
   function lookUp() {
     const searchBtn = document.querySelector('.Search')
     if (!searchBtn) return
-    const applyHref = () => {
-      const cleaned = cleanWord()
-      const { settings, dictOptions } = readStyleConfig()
-      const dict = settings.dict[getPlatform()]
-      const key = (dict || '').toLowerCase()
-      const scheme = Object.prototype.hasOwnProperty.call(dictOptions, key)
-        ? dictOptions[key]
-        : (dict?.includes('{query}') ? dict : '')
-      if (!scheme) {
-        searchBtn.title = getTranslation('dictionaryTip')
-        searchBtn.target = '_blank'
-        searchBtn.href = 'https://github.com/5mdld/anki-jlpt-decks/blob/main/README.md#%E4%BF%AE%E6%94%B9%E8%AF%8D%E5%85%B8%E8%B7%B3%E8%BD%AC%E9%93%BE%E6%8E%A5'
-        return
-      }
-      searchBtn.removeAttribute('title')
-      const href = scheme.replace('{query}', encodeURIComponent(cleaned))
-      searchBtn.href = href
-      if (/^https?:\/\//i.test(href)) {
-        searchBtn.target = '_blank'
-      } else {
-        searchBtn.removeAttribute('target')
-      }
+    searchBtn.setAttribute('aria-label', getTranslation('search'))
+    const { settings, dictOptions } = readStyleConfig()
+    const dict = settings.dict[getPlatform()]
+    const key = (dict || '').toLowerCase()
+    const scheme = Object.prototype.hasOwnProperty.call(dictOptions, key)
+      ? dictOptions[key]
+      : (dict?.includes('{query}') ? dict : '')
+    if (!scheme) {
+      searchBtn.title = getTranslation('dictionaryTip')
+      searchBtn.target = '_blank'
+      searchBtn.href = 'https://github.com/5mdld/anki-jlpt-decks/blob/main/README.md#%E4%BF%AE%E6%94%B9%E8%AF%8D%E5%85%B8%E8%B7%B3%E8%BD%AC%E9%93%BE%E6%8E%A5'
+      return
     }
-    applyHref()
-    if (searchBtn.dataset.bound === '1') return
-    searchBtn.dataset.bound = '1'
-    searchBtn.addEventListener('click', applyHref)
+    searchBtn.removeAttribute('title')
+    const href = scheme.replace(/\{query\}/g, encodeURIComponent(cleanWord()))
+    searchBtn.href = href
+    if (/^https?:\/\//i.test(href)) {
+      searchBtn.target = '_blank'
+    } else {
+      searchBtn.removeAttribute('target')
+    }
   }
 
   function forcePlayback() {
@@ -361,7 +393,7 @@
     const sourceWrap = back.querySelector('.BackAudioSource')
     const sourceAudio = sourceWrap?.querySelector('.VocabAudio')
     const targetAudio = front.querySelector('.VocabAudio')
-    if (sourceAudio && targetAudio && sourceAudio !== targetAudio) {
+    if (sourceAudio && targetAudio && sourceAudio !== targetAudio && sourceAudio.innerHTML.trim()) {
       targetAudio.replaceWith(sourceAudio)
     }
     sourceWrap?.remove()
@@ -378,14 +410,15 @@
     const showRelations = readStyleConfig().settings.frontExamples === 'all'
     const word = cleanWord()
     const answers = [...new Set([word, wordReading()].filter(Boolean))].sort((a, b) => b.length - a.length)
-    const mask = (text, answer) => text.split(answer).flatMap((part, i) => i ? [blank(), part] : [part])
+    const mask = (text, answer) => text.split(answer).flatMap((part, i) => (i ? [blank(), part] : [part]))
 
     document.querySelectorAll('.FrontSections .SentKanji').forEach(line => {
+      if (line.dataset.clozed === '1') return
       const row = line.closest('.Sentence')
       if (!row) return
       const index = Number(row.dataset.index)
       if (getType(index) !== '例') {
-        if (!showRelations || line.querySelector('.ClozeBlank')) return
+        if (!showRelations) return
         let text = line.textContent.trim()
         if (answers.includes(text)) {
           const reading = getFieldText(`SentReading${index + 1}`).replace(/\s/g, '')
@@ -393,10 +426,11 @@
         }
         let parts = [text]
         for (const answer of answers) {
-          parts = parts.flatMap(part => typeof part === 'string' ? mask(part, answer) : [part])
+          parts = parts.flatMap(part => (typeof part === 'string' ? mask(part, answer) : [part]))
         }
         line.textContent = ''
         line.append(...parts)
+        line.dataset.clozed = '1'
         return
       }
       line.querySelectorAll('b, strong').forEach(mark => mark.replaceWith(blank()))
@@ -407,35 +441,41 @@
           }
         }
       }
-      if (!line.querySelector('.ClozeBlank')) row.remove()
+      if (!line.querySelector('.ClozeBlank')) {
+        row.remove()
+        return
+      }
+      line.dataset.clozed = '1'
     })
   }
 
-  function hideFurigana() {
-    if (readStyleConfig().settings.display === 'kanji') {
-      document.querySelectorAll('.VocabKanji rt').forEach(rt => {
-        rt.style.display = isBackSide() ? '' : 'none'
-      })
-    }
-  }
+  function applyVocabDisplay() {
+    const front = document.getElementById('FrontSide')
+    if (!front || front.classList.contains('reverse')) return
+    const { display } = readStyleConfig().settings
+    const back = isBackSide()
+    front.classList.toggle('hide-front-ruby', !back && display === 'kanji')
+    if (display !== 'kana') return
 
-  function hideKanji() {
-    if (readStyleConfig().settings.display === 'kana') {
-      if (isBackSide()) {
-        updateText('.VocabKanji span[lang="ja"]', getFieldHTML('VocabKanjiFuri'))
-        return
-      }
-      const rawKanji = getFieldText('VocabKanjiRaw').trim()
-      const keepOriginal = !wordReading() || /^[ァ-ヴー]+$/.test(rawKanji)
-      updateText('.VocabKanji span[lang="ja"]', keepOriginal ? getFieldHTML('VocabKanjiKanji') : getFieldHTML('VocabFurigana'))
+    const el = front.querySelector('.VocabKanji span[lang="ja"]')
+    if (!el) return
+    if (back) {
+      if (el.dataset.origHtml) el.innerHTML = el.dataset.origHtml
+      return
     }
+    const text = getFieldText('VocabKanjiText').trim()
+    if (!wordReading() || /^[ァ-ヺー・〜～]+$/.test(text)) return
+    el.dataset.origHtml ??= el.innerHTML
+    el.innerHTML = getFieldHTML('VocabFurigana')
   }
 
   function renderFrontPitch() {
-    if (!readStyleConfig().settings.frontPitch || document.querySelector('#FrontSide.reverse')) return
+    const front = document.getElementById('FrontSide')
+    if (!readStyleConfig().settings.frontPitch || !front || front.classList.contains('reverse')) return
     const pitch = getFieldText('VocabPitch').trim()
-    const kanjiEl = document.querySelector('#FrontSide .VocabKanji')
+    const kanjiEl = front.querySelector('.VocabKanji')
     if (!pitch || !kanjiEl) return
+    kanjiEl.classList.add('has-pitch')
     if (!kanjiEl.querySelector('.VocabPitch')) {
       const span = document.createElement('span')
       span.className = 'VocabPitch'
@@ -452,41 +492,10 @@
     if (el) el.innerHTML = html
   }
 
-  function getTags(tags = getFieldText('Tags')) {
-    const ignoreTags = ['$', '^']
-    const deleteTags = ['del', 'delete', 'remove', 'outdated']
-
-    const rawTags = tags.split(/\s+/)
-      .map(tag => tag.split('::').pop())
-      .filter(tag => !parseVersion(tag))
-      .map(tag => tag.split('-').pop())
-      .filter(tag => tag && !ignoreTags.some(prefix => tag.startsWith(prefix)))
-
-    const deleted = rawTags.filter(tag => deleteTags.includes(tag))
-    const normal = rawTags.filter(tag => !deleteTags.includes(tag))
-
-    const compareTags = (a, b) => {
-      const getPriority = s => s.startsWith('N') ? 0 : /^[a-zA-Z]/.test(s) ? 1 : 2
-      const pa = getPriority(a)
-      const pb = getPriority(b)
-      if (pa !== pb) return pa - pb
-      return a.localeCompare(b)
-    }
-    const sorted = [...normal].sort(compareTags)
-
-    return {
-      all: [...sorted, ...deleted],
-      normal: sorted,
-      deleted,
-      formatted: [...sorted, ...deleted].join('・'),
-      isDeleted: deleted.length > 0,
-    }
-  }
-
   function renderTags() {
     const container = document.querySelector('.Level')
     if (!container) return
-    const { normal, deleted } = getTags()
+    const { normal, deleted } = getTagInfo()
     const pills = []
 
     const localizeFreq = freq => {
@@ -497,7 +506,6 @@
     }
 
     normal.forEach(tag => {
-      if (tag.toUpperCase() === 'JLPT') return
       const match = tag.match(/^(N[1-5])(高频|中频|低频|高頻|中頻|低頻)$/)
       if (match) {
         pills.push({ text: match[1], cls: 'TagPill--level' })
@@ -527,10 +535,6 @@
 
   function setLang() {
     renderTags()
-    const current = getCurrentVersion()
-    const cachedLatest = loadVersionState().latest
-    const shouldShowUpdate = !current || (cachedLatest && current < cachedLatest)
-    renderFeedbackLabel(current, shouldShowUpdate, getTags().isDeleted)
 
     const lang = readStyleConfig().settings.lang
     document.documentElement.lang = lang
@@ -539,25 +543,16 @@
       el.textContent = getTranslation('supplement')
     })
 
-    const posEl = document.querySelector('.VocabPoS')
-    if (posEl && !posEl.textContent.trim()) {
-      posEl.textContent = '名'
-    }
+    document.querySelectorAll('.VocabPoS').forEach(posEl => {
+      if (!posEl.textContent.trim()) posEl.remove()
+    })
 
     if (lang === 'zh-Hant') {
       updateText('.VocabDef', getFieldHTML('VocabDefTC'))
-      const defs = [
-        getFieldHTML('SentDefTC1'),
-        getFieldHTML('SentDefTC2'),
-        getFieldHTML('SentDefTC3'),
-        getFieldHTML('SentDefTC4'),
-      ]
-      document.querySelectorAll('.Sentence').forEach(li => {
-        const idx = Number(li.dataset.index)
+      document.querySelectorAll('#BackSide .Sentence').forEach(li => {
+        const tc = getFieldHTML(`SentDefTC${Number(li.dataset.index) + 1}`)
         const defEl = li.querySelector('.SentDef')
-        if (defEl && defs[idx]) {
-          defEl.innerHTML = defs[idx]
-        }
+        if (defEl && tc) defEl.innerHTML = tc
       })
     }
   }
@@ -566,10 +561,7 @@
     document.querySelectorAll('.VocabPlus, .VocabPoS, .SentKanji, .SentFurigana').forEach(el => {
       if (el.dataset.spacesCleaned === '1') return
       el.dataset.spacesCleaned = '1'
-      el.innerHTML = el.innerHTML
-        .replace(/[ \t]*\r?\n[ \t]*/g, '')
-        .replace(/>[ \t]+</g, '><')
-        .replace(/(<[^>]+>)|[ \t]+/g, (m, tag) => tag || '')
+      el.innerHTML = el.innerHTML.replace(/(<[^>]+>)|[\t\r\n ]+/g, (m, tag) => tag || '')
     })
   }
 
@@ -596,120 +588,78 @@
     return getFieldText(`SentType${index + 1}`).trim() || '例'
   }
 
-  function organizeSections(rootSelector, isFront) {
+  function organizeSections(rootSelector, isFront, allowRetry = true) {
     const wrapper = document.querySelector(rootSelector)
     if (!wrapper || wrapper.dataset.organized === '1') return
 
-    const items = Array.from(wrapper.querySelectorAll('.Sentence'))
-    if (items.length === 0) {
+    const mode = isFront ? readStyleConfig().settings.frontExamples : 'all'
+    const items = mode === 'none'
+      ? []
+      : Array.from(wrapper.querySelectorAll('.Sentence'))
+          .filter(li => mode === 'all' || getType(Number(li.dataset.index)) === '例')
+
+    if (!items.length) {
       wrapper.style.display = 'none'
       wrapper.dataset.organized = '1'
       return
     }
 
-    if (isFront) {
-      const mode = readStyleConfig().settings.frontExamples
-      if (mode === 'none') {
-        wrapper.style.display = 'none'
-        wrapper.dataset.organized = '1'
-        return
-      }
-      if (mode === 'examples') {
-        items.forEach(li => {
-          if (getType(Number(li.dataset.index)) !== '例') li.remove()
-        })
-      }
-    }
-
-    const activeItems = Array.from(wrapper.querySelectorAll('.Sentence'))
-    const examples = []
-    const synonyms = []
-    const antonyms = []
-
-    activeItems.forEach(li => {
-      const type = getType(Number(li.dataset.index))
-      if (type === '例') {
-        examples.push(li)
-      } else if (type.startsWith('対')) {
-        antonyms.push(li)
+    const sourceList = wrapper.querySelector('.SentenceList')
+    const replaceNodes = (parent, nodes) => {
+      if (typeof parent.replaceChildren === 'function') {
+        parent.replaceChildren(...nodes)
       } else {
-        synonyms.push(li)
+        parent.textContent = ''
+        nodes.forEach(node => parent.appendChild(node))
       }
-    })
-
-    const fragment = document.createDocumentFragment()
-    const buildSection = (titleText, listItems, sectionKey) => {
-      if (!listItems.length) return
-      const section = document.createElement('section')
-      section.className = 'SectionBlock'
-      section.dataset.section = sectionKey
-
-      const title = document.createElement('div')
-      title.className = 'SectionTitle'
-      title.textContent = titleText
-
-      const ul = document.createElement('ul')
-      ul.className = 'SentenceList GroupedCard'
-      listItems.forEach(li => ul.appendChild(li))
-
-      section.appendChild(title)
-      section.appendChild(ul)
-      fragment.appendChild(section)
     }
 
-    const frontTitleKey = document.querySelector('#FrontSide.reverse') ? 'secFrontCloze' : 'secFrontExamples'
-    buildSection(
-      isFront ? getTranslation(frontTitleKey) : getTranslation('secExamples'),
-      examples,
-      'examples'
-    )
-    buildSection(getTranslation('secRelated'), synonyms, 'synonyms')
-    buildSection(getTranslation('secOpposite'), antonyms, 'antonyms')
+    try {
+      const groups = { examples: [], synonyms: [], antonyms: [] }
+      items.forEach(li => {
+        const type = getType(Number(li.dataset.index))
+        groups[type === '例' ? 'examples' : type.startsWith('対') ? 'antonyms' : 'synonyms'].push(li)
+      })
 
-    wrapper.textContent = ''
-    wrapper.appendChild(fragment)
-    if (!wrapper.children.length) {
-      wrapper.style.display = 'none'
+      const frontTitleKey = document.querySelector('#FrontSide.reverse') ? 'secFrontCloze' : 'secFrontExamples'
+      const sections = [
+        ['examples', isFront ? frontTitleKey : 'secExamples'],
+        ['synonyms', 'secRelated'],
+        ['antonyms', 'secOpposite'],
+      ].filter(([key]) => groups[key].length > 0).map(([key, labelKey]) => {
+        const section = document.createElement('section')
+        section.className = 'SectionBlock'
+        section.dataset.section = key
+
+        const title = document.createElement('div')
+        title.className = 'SectionTitle'
+        title.textContent = getTranslation(labelKey)
+
+        const ul = document.createElement('ul')
+        ul.className = 'SentenceList GroupedCard'
+
+        section.appendChild(title)
+        section.appendChild(ul)
+        return [section, ul, groups[key]]
+      })
+
+      sections.forEach(([, ul, list]) => {
+        list.forEach(li => ul.appendChild(li))
+      })
+      replaceNodes(wrapper, sections.map(([section]) => section))
+      wrapper.dataset.organized = '1'
+    } catch (err) {
+      const fallback = sourceList || document.createElement('ul')
+      fallback.className = 'SentenceList GroupedCard'
+      fallback.textContent = ''
+      items.forEach(li => fallback.appendChild(li))
+      wrapper.textContent = ''
+      wrapper.appendChild(fallback)
+      wrapper.style.display = ''
+      if (allowRetry) throw err
+      wrapper.dataset.organized = '1'
+      console.error(err)
     }
-    wrapper.dataset.organized = '1'
-  }
-
-  function markWords() {
-    const wordRegex = /[一-龠々ヵヶ]+|[ぁ-んァ-ヴー]+/g
-    const kanjiRegex = /[一-龠々ヵヶ]/
-    const cleaned = cleanWord()
-    const parts = cleaned.match(wordRegex) ?? []
-    if (parts.length === 0) return
-
-    const regexParts = parts.map(part => {
-      return kanjiRegex.test(part)
-        ? `(?:<ruby>(?:<rb>)?${part}(?:</rb>)?<rt>[^<]+</rt></ruby>|${part})`
-        : `(?:<ruby>(?:<rb>)?[^<]+(?:</rb>)?<rt>${part}</rt></ruby>|${part})`
-    })
-    const regex = new RegExp(regexParts.join('(?:\\s*?)'), 'g')
-
-    document.querySelectorAll('.SentKanji, .SentFurigana').forEach(el => {
-      const li = el.closest('.Sentence')
-      const idx = li ? Number(li.dataset.index) : 0
-      const type = getType(idx)
-      if (el.querySelector('b, i, u, span, strong') || type !== '例') return
-      el.innerHTML = el.innerHTML
-        .replace(regex, match => `<strong>${match}</strong>`)
-        .replace(/[～〜]/g, `<strong>${cleaned}</strong>`)
-    })
-  }
-
-  function highlightWords() {
-    document.querySelectorAll('.SentFurigana').forEach(el => {
-      if (el.querySelector('b, i, u, span')) return
-      const li = el.closest('.Sentence')
-      const idx = li ? Number(li.dataset.index) : 0
-      const type = getType(idx)
-      const prefix = type.match(/^(関|対)/)
-      if (!prefix) return
-      const tag = prefix[1] === '関' ? 'synonym' : 'antonym'
-      el.innerHTML = `<span class="${tag}">${el.innerHTML.trim()}</span>`
-    })
   }
 
   function showHint() {
@@ -753,7 +703,7 @@
       if (audio && button.contains(audio)) button.before(audio)
       button.classList.add('replay-button', 'soundLink')
       if (isSynth) button.classList.add('tts')
-      button.innerHTML = isSynth ? getWaveformSVG() : getSpeakerSVG()
+      button.innerHTML = isSynth ? WAVEFORM_SVG : SPEAKER_SVG
       const labelPrefix = isSynth ? getTranslation('synthAudio') : getTranslation('localAudio')
       button.title = text ? `${labelPrefix}「${text}」` : labelPrefix
       button.setAttribute('aria-label', button.title)
@@ -796,6 +746,7 @@
       audio.addEventListener('error', showError)
 
       const play = async next => {
+        const isAutoplay = button.dataset.autoplay === 'active'
         stopCardAudio()
         host.querySelector('.audio-error')?.remove()
         if (isSynth && !audio.firstChild) {
@@ -824,7 +775,12 @@
           if (audio.readyState > 0) audio.currentTime = 0
           await audio.play()
         } catch (err) {
-          if (err?.name !== 'AbortError') showError()
+          if (err?.name === 'AbortError') return
+          if (isAutoplay && err?.name === 'NotAllowedError') {
+            if (window.jlptAudio === audio && host.isConnected) stopCardAudio()
+            return
+          }
+          showError()
         }
       }
 
@@ -855,7 +811,7 @@
       }
       if (slot.textContent.trim() || slot.querySelector(':not(br)')) return
       slot.textContent = ''
-      if (!back || !['fallback', 'always'].includes(enable) || !text || !domain.length) return
+      if (!back || enable !== 'fallback' || !text || !domain.length) return
       const audio = document.createElement('audio')
       audio.preload = 'none'
       slot.appendChild(audio)
@@ -895,7 +851,8 @@
     if (cachedConfig) return cachedConfig
     const target = document.querySelector('.CardSide') || document.querySelector('.card') || document.getElementById('qa') || document.documentElement
     const style = target ? getComputedStyle(target) : null
-    const raw = name => (style ? style.getPropertyValue(name) : '').trim().replace(/^['"‘’“”]|['"‘’“”]$/g, '').trim()
+    const stripQuotes = s => s.trim().replace(/^['"‘’“”]|['"‘’“”]$/g, '').trim()
+    const raw = name => stripQuotes(style ? style.getPropertyValue(name) : '')
     const str = (name, fallback) => raw(name) || fallback
     const bool = (name, fallback) => {
       const v = raw(name).toLowerCase()
@@ -907,12 +864,15 @@
       return Number.isFinite(n) ? n : fallback
     }
     const list = (name, fallback) => {
-      const items = raw(name).split(',').map(s => s.trim()).filter(Boolean)
+      const items = raw(name).split(',').map(stripQuotes).filter(Boolean)
       return items.length ? items : fallback
     }
 
+    const rawDeckMonth = raw('--deck-month')
+    const lang = /^zh-(hant|tw|hk)$/i.test(raw('--cfg-lang')) ? 'zh-Hant' : 'zh-Hans'
     const settings = {
-      lang: str('--cfg-lang', 'zh-Hans'),
+      deckMonth: /^v\d{2}\.\d{2}$/.test(rawDeckMonth) ? rawDeckMonth : '',
+      lang,
       dict: Object.fromEntries(
         ['ios', 'android', 'mac', 'win', 'ankiweb', 'other']
           .map(p => [p, str(`--cfg-dict-${p}`, p === 'mac' ? 'dict' : 'mazii')])
@@ -934,37 +894,20 @@
         params: {
           voiceName: str('--cfg-tts-voice', 'ja-JP-KeitaNeural,ja-JP-NanamiNeural'),
           speed: num('--cfg-tts-speed', -4),
-        }
-      }
+        },
+      },
     }
 
     const dictOptions = {
-      'moji': 'mojisho://?search={query}',
-      'mojidict': 'https://www.mojidict.com/searchText/{query}',
-      'dict': 'dict://{query}',
-      'eudic': 'eudic://dict/{query}',
-      'goldendict': 'goldendict://{query}',
-      'dicttango': 'dttp://app.dicttango/WordLookup?word={query}',
-      'monokakido': 'mkdictionaries:///?text={query}',
-      'google': 'https://www.google.com/search?q={query}',
-      'weblio': 'https://www.weblio.jp/content/{query}',
-      'webliocjjc': 'https://cjjc.weblio.jp/content/{query}',
-      'takoboto': 'https://takoboto.jp/?q={query}',
-      'mazii': settings.lang === 'zh-Hant'
-        ? 'https://mazii.net/zh-TW/search/word/jatw/{query}'
-        : 'https://mazii.net/zh-CN/search/word/jacn/{query}',
-      'maziicn': 'https://mazii.net/zh-CN/search/word/jacn/{query}',
-      'maziitw': 'https://mazii.net/zh-TW/search/word/jatw/{query}',
-      'jisho': 'https://jisho.org/search/{query}',
-      'kotobank': 'https://kotobank.jp/search?q={query}',
-      'shirabe': 'shirabelookup://search?w={query}',
+      ...DICT_TEMPLATES,
+      mazii: lang === 'zh-Hant' ? DICT_TEMPLATES.maziitw : DICT_TEMPLATES.maziicn,
     }
 
     cachedConfig = { settings, dictOptions }
     return cachedConfig
   }
 
-  function setupCard() {
+  function setupCard(allowRetry = true) {
     const front = document.getElementById('FrontSide')
     if (!front) return false
     const back = isBackSide()
@@ -973,34 +916,47 @@
     front.dataset.initializing = side
     try {
       cachedConfig = null
+      cachedTagInfo = null
       stopCardAudio()
       if (document.jlptAudioKeydown) {
         document.removeEventListener('keydown', document.jlptAudioKeydown)
         delete document.jlptAudioKeydown
       }
       persistFonts()
-      if (back) syncBackLayout()
-      setLang()
-      lookUp()
-      removeSpaces()
-      markWords()
       if (back) {
+        syncBackLayout()
         hideDuplicateVocabPlus()
+        setLang()
+        lookUp()
+        removeSpaces()
         document.getElementById('BackSide')?.classList.toggle('hide-sent-ruby', readStyleConfig().settings.backRuby === false)
-        organizeSections('#BackSide .BackSections', false)
-        highlightWords()
+        organizeSections('#BackSide .BackSections', false, allowRetry)
         showHint()
       } else {
-        if (front.classList.contains('reverse')) prepareCloze()
-        organizeSections('#FrontSide .FrontSections', true)
+        setLang()
         const frontSections = front.querySelector('.FrontSections')
-        if (frontSections) frontSections.hidden = false
+        const mode = readStyleConfig().settings.frontExamples
+        if (mode === 'none') {
+          if (frontSections) {
+            frontSections.style.display = 'none'
+            frontSections.dataset.organized = '1'
+          }
+        } else {
+          if (mode === 'examples' && frontSections) {
+            frontSections.querySelectorAll('.Sentence').forEach(li => {
+              if (getType(Number(li.dataset.index)) !== '例') li.remove()
+            })
+          }
+          removeSpaces()
+          if (front.classList.contains('reverse')) prepareCloze()
+          organizeSections('#FrontSide .FrontSections', true, allowRetry)
+          if (frontSections) frontSections.hidden = false
+        }
       }
       setupAudio()
-      hideKanji()
-      hideFurigana()
+      applyVocabDisplay()
       renderFrontPitch()
-      checkVersion()
+      syncVersionFeedback()
       front.dataset.ready = side
       return true
     } finally {
@@ -1012,7 +968,7 @@
     const front = document.getElementById('FrontSide')
     const back = document.getElementById('BackSide')
     try {
-      if (!setupCard() || !back) return
+      if (!setupCard(retry) || !back) return
     } catch (err) {
       console.error(err)
       if (retry) {
